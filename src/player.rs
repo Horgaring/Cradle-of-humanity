@@ -1,10 +1,8 @@
 use std::time::Duration;
-
+use avian2d::prelude::{Collider, GravityScale, LinearVelocity, RigidBody};
 use bevy::{
-    ecs::event,
-    input::mouse::{self, MouseWheel},
+    input::mouse::MouseWheel,
     prelude::*,
-    render::texture,
 };
 #[derive(Component)]
 pub struct PlayerPlugin;
@@ -44,7 +42,6 @@ pub struct AnimationConfig {
     idle_sprite_index: usize,
     first_sprite_index: usize,
     last_sprite_index: usize,
-    fps: u8,
     frame_timer: Timer,
     animation_state: AnimationState,
 }
@@ -52,8 +49,8 @@ pub struct AnimationConfig {
 enum AnimationState {
     Idle = 0,
     Walk = 1,
-    Run = 2,
-    Jump = 3,
+    //Run = 2,
+    //Jump = 3,
 }
 
 impl AnimationConfig {
@@ -62,7 +59,6 @@ impl AnimationConfig {
             idle_sprite_index: idle,
             first_sprite_index: first,
             last_sprite_index: last,
-            fps,
             frame_timer: Self::timer_from_fps(fps),
             animation_state: AnimationState::Idle,
         }
@@ -127,57 +123,65 @@ fn setup_player(
                 stamina_regen: 10.0,
                 ..default()
             },
+            RigidBody::Kinematic,
+            Collider::capsule(20.0, 20.0),
+            LinearVelocity::ZERO,
+            GravityScale(1.0),
             Sprite {
+                custom_size: Some(Vec2::new(100.0, 100.0)),
                 image: asset_server.load(PLAYER_SPRITE),
                 texture_atlas: Some(TextureAtlas {
                     layout: texture_atlas_handle,
                     index: 0,
                 }),
+                flip_x: false,
                 ..default()
             },
-            Transform::from_xyz(0.0, 0.0, 0.0),
             animation_config,
         ))
         .with_children(|parent| {
             parent.spawn((
                 Camera,
-                Camera2dBundle {
-                    transform: Transform::from_xyz(0.0, 0.0, 0.0),
-                    ..default()
-                },
+                Camera2d,
+                Transform::from_xyz(0.0, 0.0, 0.0),
                 IsDefaultUiCamera
             ));
         });
 }
+
 fn player_movement(
-    time: Res<Time>,
     input: Res<ButtonInput<KeyCode>>,
-    mut query: Query<(&mut Sprite,&mut Transform, &mut AnimationConfig, &Player)>,
+    mut query: Query<(&mut Sprite, &mut LinearVelocity, &mut AnimationConfig, &Player)>,
 ) {
-    let ( mut sprite,mut transform, mut anim_config, player) = query.single_mut();
+    let (mut sprite, mut velocity, mut anim_config, player) = query.single_mut();
+    
+    let mut movement = Vec2::ZERO;
+
     if input.pressed(KeyCode::KeyW) {
-        transform.translation.y += player.speed * time.delta_secs();
+        movement.y += 1.0;
     }
     if input.pressed(KeyCode::KeyS) {
-        transform.translation.y -= player.speed * time.delta_secs();
+        movement.y -= 1.0;
     }
     if input.pressed(KeyCode::KeyA) {
-        transform.translation.x -= player.speed * time.delta_secs();
+        movement.x -= 1.0;
         sprite.flip_x = true;
     }
     if input.pressed(KeyCode::KeyD) {
-        transform.translation.x += player.speed * time.delta_secs();
+        movement.x += 1.0;
         sprite.flip_x = false;
     }
-    
 
-    if input.any_pressed([KeyCode::KeyW, KeyCode::KeyS, KeyCode::KeyA, KeyCode::KeyD]) {
+    // Normalize the movement vector to prevent faster diagonal movement
+    if movement != Vec2::ZERO {
+        movement = movement.normalize();
         anim_config.animation_state = AnimationState::Walk;
-    }
-    else {
+    } else {
         anim_config.animation_state = AnimationState::Idle;
     }
 
+    // Set the velocity
+    velocity.0 = movement * player.speed;
 }
 fn zoom_scale(
     mut query_camera: Query<&mut OrthographicProjection, With<Camera>>,

@@ -1,20 +1,67 @@
-use bevy::{ecs::system::EntityCommand, prelude::*};
 
-pub struct Entity {
-    name: String,
-    strength: i32,
-    max_strength: i32,
+use bevy::prelude::*;
+
+
+#[derive(Component,Clone, Copy)]
+pub struct Item {
+    pub name: &'static str,
+    pub strength: i32,
+    pub max_strength: i32,
+    pub icon_info: IconInfo
+}
+#[derive(Clone, Copy)]
+pub struct IconInfo {
+    pub x: i32,
+    pub y: i32,
+    pub rotation: Rotate
+}
+impl IconInfo {
+    pub fn rotation_size(&self) -> (i32, i32) {
+        match self.rotation {
+            Rotate::Right => (self.x, self.y),
+            Rotate::Left => (self.x, self.y),
+            Rotate::Up => (self.y, self.x),
+            Rotate::Down => (self.y, self.x),
+        }
+    }
+
+    pub fn rotate(&mut self) {
+        match self.rotation {
+            Rotate::Right => self.rotation = Rotate::Down,
+            Rotate::Left => self.rotation = Rotate::Up,
+            Rotate::Up => self.rotation = Rotate::Right,
+            Rotate::Down => self.rotation = Rotate::Left,
+        }
+    }
+
+    pub fn rotation_angle(&self) -> f32 {
+        match self.rotation {
+            Rotate::Right => 0.,
+            Rotate::Left => std::f32::consts::PI,
+            Rotate::Up => std::f32::consts::FRAC_PI_2,
+            Rotate::Down => -std::f32::consts::FRAC_PI_2,
+        }
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Rotate{
+    Right,
+    Left,
+    Up,
+    Down
 }
 #[derive(Component,Clone, Copy)]
-pub struct Cell {
+pub struct Slot {
     pub id: bevy::prelude::Entity,
-
-    pub x: usize,
-    pub y: usize,
-    pub entity: Option<EntityCell>,
+    pub inventory: bevy::prelude::Entity,
+    pub x: i32,
+    pub y: i32,
+    pub item: Option<bevy::prelude::Entity>,
     pub is_free: bool,
 }
 #[derive(Component,Clone, Copy)]
-pub struct EntityCell {
-    pub id: bevy::prelude::Entity,
+pub struct ItemSlot;
+pub trait DropZone {
+    fn can_drop(&self, x: f32, y: f32, world: &mut World) -> bool;
+    fn drop(&mut self, world: &mut World,entity_cell: ItemSlot);
 }

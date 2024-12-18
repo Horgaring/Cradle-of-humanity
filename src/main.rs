@@ -1,49 +1,67 @@
+use avian2d::{prelude::{Collider, Gravity, PhysicsDebugPlugin}, PhysicsPlugins};
 use bevy::{prelude::*, window::WindowResolution};
-use time_is_up::{inventory::container::InventiryPlugin, player::{Player, PlayerPlugin}};
+use time_is_up::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, inventory::container::InventiryPlugin, models::entity::{IconInfo, Item, Rotate}, player::{Player, PlayerPlugin}};
 
 
 fn main() {
-    
     App::new()
         // Enable physics
-        
         .add_plugins((
             DefaultPlugins
                 .set(ImagePlugin::default_nearest())
                 .set(WindowPlugin {
-                    primary_window: Some(Window {
-                      title: "Time's Up".to_string(),
-                      resizable: false,
-                      resolution: WindowResolution::new(1920.0, 1080.0),
-                      fit_canvas_to_parent: true,
-                      prevent_default_event_handling: true,
-                      resize_constraints: WindowResizeConstraints {
-                        min_width: 1400.0,
-                        min_height: 1000.0,
-                        ..default()
-                      },
-
-                      ..default()
-                    }),
                     
+                    primary_window: Some(Window {
+                        title: "Cradle of Humanity".to_string(),
+                        resolution: WindowResolution::new(1920.0, 1080.0)
+                            .with_scale_factor_override(1.), // Adjust this value to change UI scale
+                        ..default()
+                    }),
                     ..default()
                 }),
             InventiryPlugin,
+            PhysicsPlugins::default(),
+            PhysicsDebugPlugin::default(),
             PlayerPlugin,
         ))
+        .insert_resource(Gravity::ZERO)
         .add_systems(Startup, (setup))
         .run();
-    
-    
 }
 fn setup(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut Windows: Query<&Window>,
+    asset_server: Res<AssetServer>,
+    mut textures: ResMut<Assets<TextureAtlasLayout>>
 ) {
+    let texture_atlas = TextureAtlasLayout::from_grid(UVec2::new(32,32), 1, 2, None, None);
+
+    let pistol = asset_server.load::<Image>("../assets/pistols.png");
+    commands.spawn((ItemBundle{
+        physics_bundle: PhysicsBundle{
+            sprite: Sprite{
+                image: pistol,
+                texture_atlas: Some(TextureAtlas{
+                    layout: textures.add(texture_atlas),
+                    index: 0,
+                }),
+                custom_size: Some(Vec2::new(50.0, 50.0)),
+                ..default()
+            },
+            collider: Collider::capsule(25.0, 0.0),
+            ..default()
+        },
+        item: Item{
+            icon_info: IconInfo { x: 2, y: 2, rotation: Rotate::Right },
+            name: "Test",
+            strength: 10,
+            max_strength: 10,
+        }
+    },
+    ))
+    .with_children(|parent| {
+        parent.spawn(SensorBundle::default());
+    });
     commands.spawn(SpriteBundle{
-        
         sprite: Sprite {
             custom_size: Some(Vec2::new(100.0, 100.0)),
             ..default()
@@ -51,8 +69,6 @@ fn setup(
         transform: Transform::from_xyz(100.0, 100.0, 0.0),
         ..default()
     });
+    
 
 }
-
-
-
