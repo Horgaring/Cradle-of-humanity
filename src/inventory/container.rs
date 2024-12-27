@@ -30,6 +30,7 @@ impl Plugin for InventiryPlugin {
 }
 #[derive(Component)]
 pub struct InventoryUI;
+
 #[derive(Component)]
 pub struct PlayerInventory {
     width: usize,
@@ -54,41 +55,35 @@ impl PlayerInventory {
 fn init_inventory_ui(
     mut commands: Commands,
 ) {
-    commands.spawn((NodeBundle {
-        style: Style {
-            
+    commands.spawn((
+        Node {
             display: Display::None,
             width: Val::Vw(100.0),
             height: Val::Percent(100.0),
             justify_content: JustifyContent::SpaceAround,
             ..default()
         },
-        background_color: Color::linear_rgba(0.0, 0.0, 0.0, 0.5).into(),
-        ..default()
-    },InventoryUI{}))
+        BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5).into()),
+        InventoryUI{},
+    ))
     .with_children(|parent| {
-        parent.spawn(NodeBundle {
-            style: Style {
+        parent.spawn((
+            Node {
                 width: Val::Px(600.0),
                 overflow: Overflow::clip_y(),
                 ..default()
             },
-            background_color: Color::linear_rgba(0.0, 1.0, 0.0, 0.5).into(),
-            ..default()
-        });
-        parent.spawn(NodeBundle {
-            style: Style {
+            BackgroundColor(Color::linear_rgba(0.0, 1.0, 0.0, 0.5).into()),
+        ));
+        parent.spawn((Node {
                 width: Val::Px(400.0),
-
                 ..default()
             },
-            background_color: Color::linear_rgba(1.0, 0.0, 0.0, 0.5).into(),
-            ..default()
-        });
+            BackgroundColor(Color::linear_rgba(1.0, 0.0, 0.0, 0.5).into()),
+        ));
         let mut player_inv = PlayerInventory::new(10, 2);
-        let mut player_inv_node = parent.spawn((NodeBundle {
-            style: Style {
-
+        let mut player_inv_node = parent.spawn((
+            Node {
                 width: Val::Px(600.0),
                 height: Val::Percent(100.0),
                 overflow: Overflow::clip_y(),
@@ -96,9 +91,8 @@ fn init_inventory_ui(
                 flex_wrap: FlexWrap::Wrap,
                 ..default()
             },
-            background_color: Color::linear_rgba(0.0, 0.0, 1.0, 0.5).into(),
-            ..default()
-        },
+            BackgroundColor(Color::linear_rgba(0.0, 0.0, 1.0, 0.5).into()),
+        
         ));
         player_inv_node.with_children(|parent| {
             create_grid(&mut player_inv, parent);
@@ -106,18 +100,16 @@ fn init_inventory_ui(
         player_inv_node.insert(player_inv);
 
         //test grabbable sprite
-        let mut entity = parent.spawn(ImageBundle {
-            //image: UiImage::new(asset_server.load("branding/bevy_logo_dark_big.png")),
-            style: Style {
+        let mut entity = parent.spawn((
+            Node {
                 height: Val::Px(CELL_SIZE),
                 width: Val::Px(CELL_SIZE),
                 position_type: PositionType::Absolute,
                 
                 ..default()
             },
-            background_color: Color::linear_rgba(0.0, 0.0, 0.0, 1.).into(),
-            ..default()
-        });
+            BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 1.)),
+        ));
         let id = entity.id();
         entity.insert(EntityCell{id});
     });
@@ -129,32 +121,29 @@ fn create_grid(
     parent: &mut ChildBuilder,
 ) {
     
-    parent.spawn(NodeBundle {
-        style: Style {
+    parent.spawn((
+        Node {
             width: Val::Percent(100.0),
             height: Val::Px(inventory.height as f32 * CELL_SIZE),
             flex_direction: FlexDirection::Row,
             flex_wrap: FlexWrap::Wrap,
             ..default()
         },
-        background_color: Color::linear_rgba(0.0, 0.0, 0.0, 0.5).into(),
         //InventoryGrid{},
-        ..default()
-    }).with_children(|parent| {
+        BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5)),
+    )).with_children(|parent| {
         for  y in 0..inventory.height  {
             inventory.items.push(Vec::new());
             for x in 0..inventory.width   {
-                let mut entity_commands =parent.spawn(NodeBundle {
-                    border_color: Color::linear_rgb(0.0, 0.0, 0.0).into(),
-                    style: Style {
+                let mut entity_commands =parent.spawn((
+                    Node {
                         border: UiRect::new(Val::Px(1.0), Val::Px(1.0), Val::Px(1.0), Val::Px(1.0)),
                         width: Val::Px(CELL_SIZE),
                         height: Val::Px(CELL_SIZE),
                         ..default()
                     },
-                    
-                    ..default()
-                },);
+                    BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5)),
+                ));
                 let cell = Cell { id: entity_commands.id(), x, y, entity: None, is_free: true };
                 inventory.items[y].push(cell);
                 entity_commands.insert(cell);
@@ -164,7 +153,7 @@ fn create_grid(
 }
 
 fn open_inventory_window(
-    mut query: Query<&mut Style,  With<InventoryUI>>,
+    mut query: Query<&mut Node,  With<InventoryUI>>,
     mut player_query: Query<&mut Player>,
 ) {
     let mut player = player_query.single_mut();

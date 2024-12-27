@@ -1,5 +1,5 @@
 use bevy::{prelude::*, window::WindowResolution};
-use time_is_up::{inventory::container::InventiryPlugin, player::{execute_animations, player_movement, setup_player, zoom_scale, Player}};
+use time_is_up::{inventory::container::InventiryPlugin, player::{Player, PlayerPlugin}};
 
 
 fn main() {
@@ -28,27 +28,13 @@ fn main() {
                     
                     ..default()
                 }),
-            InventiryPlugin
+            InventiryPlugin,
+            PlayerPlugin,
         ))
-        .add_systems(Startup, (setup, setup_player))
-        .add_systems(Update, (player_movement,zoom_scale.run_if(Player::is_inv_open),window_resized))
-        .add_systems(Update, execute_animations)
+        .add_systems(Startup, (setup))
         .run();
     
     
-}
-fn window_resized(
-    mut windows: Query<&Window>,
-    mut event_reader: EventReader<bevy::window::WindowResized>,
-) {
-    for event in event_reader.read() {
-        info!("Resized {}", event.width);
-        info!("Resized height {}", event.height);
-
-        let  window = windows.single_mut();
-        info!("logical {}",window.resolution.size());
-        info!("physical {}",window.physical_size());
-    }
 }
 fn setup(
     mut commands: Commands,

@@ -1,12 +1,23 @@
 use std::time::Duration;
 
-use avian3d::parry::shape;
 use bevy::{
     ecs::event,
     input::mouse::{self, MouseWheel},
     prelude::*,
     render::texture,
 };
+#[derive(Component)]
+pub struct PlayerPlugin;
+
+impl Plugin for PlayerPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, setup_player)
+            .add_systems(Update, (
+                player_movement,
+                zoom_scale,
+                execute_animations));
+    }
+}
 
 #[derive(Component)]
 pub struct Camera;
@@ -65,11 +76,12 @@ impl AnimationConfig {
     }
 }
 
-pub fn execute_animations(
+fn execute_animations(
     time: Res<Time>,
-    mut query: Query<(&mut AnimationConfig, &mut TextureAtlas)>,
+    mut query: Query<(&mut AnimationConfig, &mut Sprite)>,
 ) {
-    for (mut config, mut atlas) in &mut query {
+    for (mut config, mut sprite) in &mut query {
+        let atlas = sprite.texture_atlas.as_mut().unwrap();
         if config.animation_state == AnimationState::Idle {
             if atlas.index != config.idle_sprite_index {
                 atlas.index = config.idle_sprite_index;
@@ -97,7 +109,7 @@ pub fn execute_animations(
 
 const PLAYER_SPRITE: &str = "../assets/32px_character.png";
 
-pub fn setup_player(
+fn setup_player(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut textures: ResMut<Assets<TextureAtlasLayout>>,
@@ -115,22 +127,15 @@ pub fn setup_player(
                 stamina_regen: 10.0,
                 ..default()
             },
-            SpriteBundle {
-                texture: asset_server.load(PLAYER_SPRITE),
-                
-                sprite: Sprite {
-                    custom_size: Some(Vec2::new(100.0, 100.0)),
-                    
-                    ..default()
-                },
-
-                transform: Transform::from_xyz(0.0, 0.0, 0.0),
+            Sprite {
+                image: asset_server.load(PLAYER_SPRITE),
+                texture_atlas: Some(TextureAtlas {
+                    layout: texture_atlas_handle,
+                    index: 0,
+                }),
                 ..default()
             },
-            TextureAtlas {
-                layout: texture_atlas_handle,
-                index: animation_config.idle_sprite_index,
-            },
+            Transform::from_xyz(0.0, 0.0, 0.0),
             animation_config,
         ))
         .with_children(|parent| {
@@ -144,24 +149,24 @@ pub fn setup_player(
             ));
         });
 }
-pub fn player_movement(
+fn player_movement(
     time: Res<Time>,
     input: Res<ButtonInput<KeyCode>>,
     mut query: Query<(&mut Sprite,&mut Transform, &mut AnimationConfig, &Player)>,
 ) {
     let ( mut sprite,mut transform, mut anim_config, player) = query.single_mut();
     if input.pressed(KeyCode::KeyW) {
-        transform.translation.y += player.speed * time.delta_seconds();
+        transform.translation.y += player.speed * time.delta_secs();
     }
     if input.pressed(KeyCode::KeyS) {
-        transform.translation.y -= player.speed * time.delta_seconds();
+        transform.translation.y -= player.speed * time.delta_secs();
     }
     if input.pressed(KeyCode::KeyA) {
-        transform.translation.x -= player.speed * time.delta_seconds();
+        transform.translation.x -= player.speed * time.delta_secs();
         sprite.flip_x = true;
     }
     if input.pressed(KeyCode::KeyD) {
-        transform.translation.x += player.speed * time.delta_seconds();
+        transform.translation.x += player.speed * time.delta_secs();
         sprite.flip_x = false;
     }
     
@@ -174,7 +179,7 @@ pub fn player_movement(
     }
 
 }
-pub fn zoom_scale(
+fn zoom_scale(
     mut query_camera: Query<&mut OrthographicProjection, With<Camera>>,
     mut event: EventReader<MouseWheel>,
 ) {
@@ -182,10 +187,8 @@ pub fn zoom_scale(
     for event in event.read() {
         if event.y < 0.0 {
             projection.scale /= 1.25;
-            info!("Zoom out {}", projection.scale);
         } else {
             projection.scale *= 1.25;
-            info!("Zoom in {}", projection.scale);
         }
         
     }

@@ -2,7 +2,6 @@ use bevy::ecs::system::EntityCommand;
 use bevy::ecs::world;
 use bevy::input::mouse::MouseButtonInput;
 use bevy::prelude::*;
-
 use crate::models::entity::{Cell, EntityCell};
 
 use super::container::CELL_SIZE;
@@ -27,7 +26,7 @@ pub fn grab_entity(
     mut interaction: ResMut<Interaction>,
     mut query: Query<(
         Entity,
-        &mut Style,
+        &mut Node,
         &mut GlobalTransform,
         &EntityCell,
         &mut BackgroundColor,
@@ -75,7 +74,7 @@ pub fn grab_entity(
 
 pub fn drop_entity(
     mut query: Query<(&mut BackgroundColor,&mut GlobalTransform),Without<Cell>>,
-    mut cells_query: Query<(&mut Cell,&mut GlobalTransform, &mut Style)>,
+    mut cells_query: Query<(&mut Cell,&mut GlobalTransform, &mut Node)>,
     mut interaction: ResMut<Interaction>,
     mut commands: Commands
 ) {
