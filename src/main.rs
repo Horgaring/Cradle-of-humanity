@@ -1,7 +1,8 @@
 use avian2d::{prelude::{Collider, Gravity, PhysicsDebugPlugin}, PhysicsPlugins};
 use bevy::{prelude::*, window::WindowResolution};
-use time_is_up::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, inventory::container::InventiryPlugin, models::entity::{IconInfo, Item, Rotate}, player::{Player, PlayerPlugin}};
+use time_is_up::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::container::InventiryPlugin, models::entity::{IconInfo, Item, Rotate}, player::{Player, PlayerPlugin}};
 
+const KEYBOARD_CONFIG_PATH: &str = "src/keyboard-config.json";
 
 fn main() {
     App::new()
@@ -19,12 +20,14 @@ fn main() {
                     }),
                     ..default()
                 }),
+            // TODO: Add inventory plugin once implemented
             InventiryPlugin,
             PhysicsPlugins::default(),
             PhysicsDebugPlugin::default(),
             PlayerPlugin,
         ))
         .insert_resource(Gravity::ZERO)
+        .insert_resource(KeyBoardConfig::load_from_file(KEYBOARD_CONFIG_PATH).unwrap())
         .add_systems(Startup, (setup))
         .run();
 }

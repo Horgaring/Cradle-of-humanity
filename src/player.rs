@@ -4,6 +4,8 @@ use bevy::{
     input::mouse::MouseWheel,
     prelude::*,
 };
+use crate::config::KeyBoardConfig;
+
 #[derive(Component)]
 pub struct PlayerPlugin;
 
@@ -128,7 +130,6 @@ fn setup_player(
             LinearVelocity::ZERO,
             GravityScale(1.0),
             Sprite {
-                custom_size: Some(Vec2::new(100.0, 100.0)),
                 image: asset_server.load(PLAYER_SPRITE),
                 texture_atlas: Some(TextureAtlas {
                     layout: texture_atlas_handle,
@@ -137,6 +138,7 @@ fn setup_player(
                 flip_x: false,
                 ..default()
             },
+            Transform::from_xyz(0.0, 0.0, 0.0),
             animation_config,
         ))
         .with_children(|parent| {
@@ -151,23 +153,24 @@ fn setup_player(
 
 fn player_movement(
     input: Res<ButtonInput<KeyCode>>,
+    keyboard_config: Res<KeyBoardConfig>,
     mut query: Query<(&mut Sprite, &mut LinearVelocity, &mut AnimationConfig, &Player)>,
 ) {
     let (mut sprite, mut velocity, mut anim_config, player) = query.single_mut();
-    
+
     let mut movement = Vec2::ZERO;
 
-    if input.pressed(KeyCode::KeyW) {
+    if input.pressed(keyboard_config.forward) {
         movement.y += 1.0;
     }
-    if input.pressed(KeyCode::KeyS) {
+    if input.pressed(keyboard_config.backward) {
         movement.y -= 1.0;
     }
-    if input.pressed(KeyCode::KeyA) {
+    if input.pressed(keyboard_config.left) {
         movement.x -= 1.0;
         sprite.flip_x = true;
     }
-    if input.pressed(KeyCode::KeyD) {
+    if input.pressed(keyboard_config.right) {
         movement.x += 1.0;
         sprite.flip_x = false;
     }

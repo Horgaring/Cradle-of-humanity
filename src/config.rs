@@ -1,0 +1,40 @@
+use std::fs;
+use std::str::FromStr;
+use bevy::prelude::{KeyCode, Resource};
+use serde::{ Deserialize, Serialize};
+
+
+#[derive(Debug, Serialize, Deserialize, Resource)]
+pub struct KeyBoardConfig {
+    pub forward: KeyCode,
+    pub backward: KeyCode,
+    pub left: KeyCode,
+    pub right: KeyCode,
+    pub jump: KeyCode,
+}
+
+impl Default for KeyBoardConfig {
+    fn default() -> Self {
+        Self {
+            forward: KeyCode::KeyW.into(),
+            backward: KeyCode::KeyS.into(),
+            left: KeyCode::KeyA .into(),
+            right: KeyCode::KeyD.into(),
+            jump: KeyCode::Space.into(),
+        }
+    }
+}
+
+impl KeyBoardConfig {
+    pub fn load_from_file(path: &str) -> Result<Self, Box<dyn std::error::Error>> {
+        let contents = fs::read_to_string(path)?;
+        let config: KeyBoardConfig = serde_json::from_str(&contents)?;
+        Ok(config)
+    }
+
+    pub fn save_to_file(&self, path: &str) -> Result<(), Box<dyn std::error::Error>> {
+        let json = serde_json::to_string_pretty(self)?;
+        fs::write(path, json)?;
+        Ok(())
+    }
+}
