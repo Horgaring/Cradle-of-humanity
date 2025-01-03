@@ -51,6 +51,7 @@ fn setup(
                 ..default()
             },
             collider: Collider::capsule(25.0, 0.0),
+            transform: Transform::from_xyz(200.0, 0.0, 0.0),
             ..default()
         },
         item: Item{

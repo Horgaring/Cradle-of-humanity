@@ -60,7 +60,7 @@ impl Default for SensorBundle {
             transform: Transform::default(),
             global_transform: GlobalTransform::default(),
             trigger: Sensor,
-            sensor_collider: Collider::circle(200.0),
+            sensor_collider: Collider::circle(100.0),
         }
     }
 }

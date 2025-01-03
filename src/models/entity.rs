@@ -2,14 +2,14 @@
 use bevy::prelude::*;
 
 
-#[derive(Component,Clone, Copy)]
+#[derive(Component,Clone, Copy, Eq, Hash, PartialEq)]
 pub struct Item {
     pub name: &'static str,
     pub strength: i32,
     pub max_strength: i32,
     pub icon_info: IconInfo
 }
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub struct IconInfo {
     pub x: i32,
     pub y: i32,
@@ -43,7 +43,7 @@ impl IconInfo {
         }
     }
 }
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Rotate{
     Right,
     Left,
