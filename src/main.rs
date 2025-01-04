@@ -1,35 +1,45 @@
+use std::fs;
+
 use avian2d::{prelude::{Collider, Gravity, PhysicsDebugPlugin}, PhysicsPlugins};
 use bevy::{prelude::*, window::WindowResolution};
 use time_is_up::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::container::InventiryPlugin, models::entity::{IconInfo, Item, Rotate}, player::{Player, PlayerPlugin}};
 
-const KEYBOARD_CONFIG_PATH: &str = "src/keyboard-config.json";
+const KEYBOARD_CONFIG_PATH: &str = "./keyboard-config.json";
 
 fn main() {
-    App::new()
-        // Enable physics
-        .add_plugins((
-            DefaultPlugins
-                .set(ImagePlugin::default_nearest())
-                .set(WindowPlugin {
-                    
-                    primary_window: Some(Window {
-                        title: "Cradle of Humanity".to_string(),
-                        resolution: WindowResolution::new(1920.0, 1080.0)
-                            .with_scale_factor_override(1.), // Adjust this value to change UI scale
-                        ..default()
-                    }),
-                    ..default()
-                }),
-            // TODO: Add inventory plugin once implemented
-            InventiryPlugin,
-            PhysicsPlugins::default(),
+    let mut app = App::new();
+    app.add_plugins((
+        DefaultPlugins
+        .set(ImagePlugin::default_nearest())
+        .set(WindowPlugin {        
+            primary_window: Some(Window {
+                title: "Cradle of Humanity".to_string(),
+                resolution: WindowResolution::new(1920.0, 1080.0)
+                    .with_scale_factor_override(1.), // Adjust this value to change UI scale
+                ..default()
+            }),
+            ..default()
+        }),
+        // TODO: Add inventory plugin once implemented
+        InventiryPlugin,
+        PhysicsPlugins::default(),
             PhysicsDebugPlugin::default(),
             PlayerPlugin,
         ))
         .insert_resource(Gravity::ZERO)
-        .insert_resource(KeyBoardConfig::load_from_file(KEYBOARD_CONFIG_PATH).unwrap())
-        .add_systems(Startup, (setup))
-        .run();
+        .add_systems(Startup, (setup));
+        
+    if !fs::exists(KEYBOARD_CONFIG_PATH).unwrap_or(false) {
+        warn!("Keyboard config file not found at: {}", KEYBOARD_CONFIG_PATH);
+        app.insert_resource(KeyBoardConfig::generate_default(KEYBOARD_CONFIG_PATH));
+    }
+    else
+    {
+        info!("Keyboard config file found at: {}", KEYBOARD_CONFIG_PATH);
+        let config = KeyBoardConfig::load_from_file(KEYBOARD_CONFIG_PATH).unwrap();
+        app.insert_resource(config);
+    }
+    app.run();
 }
 fn setup(
     mut commands: Commands,
@@ -73,6 +83,4 @@ fn setup(
         transform: Transform::from_xyz(100.0, 100.0, 0.0),
         ..default()
     });
-    
-
 }

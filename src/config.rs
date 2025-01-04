@@ -37,4 +37,10 @@ impl KeyBoardConfig {
         fs::write(path, json)?;
         Ok(())
     }
+
+    pub fn generate_default(path: &str) -> Self {
+        let config = Self::default();
+        config.save_to_file(path).unwrap();
+        config
+    }
 }
