@@ -2,7 +2,9 @@ use std::fs;
 
 use avian2d::{prelude::{Collider, Gravity, PhysicsDebugPlugin}, PhysicsPlugins};
 use bevy::{prelude::*, window::WindowResolution};
-use time_is_up::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::container::InventiryPlugin, models::entity::{IconInfo, Item, Rotate}, player::{Player, PlayerPlugin}};
+use bevy_inspector_egui::quick::WorldInspectorPlugin;
+use cradle_of_humanity::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::manager::ItemManager, models::entity::{IconInfo, Item, Rotate}, player::PlayerPlugin};
+use cradle_of_humanity::inventory::container::InventiryPlugin;
 
 const KEYBOARD_CONFIG_PATH: &str = "./keyboard-config.json";
 
@@ -19,13 +21,19 @@ fn main() {
                 ..default()
             }),
             ..default()
+        }).set(AssetPlugin{
+            file_path: "data/assets".to_string(),
+            ..default()
         }),
+        
         // TODO: Add inventory plugin once implemented
         InventiryPlugin,
+        WorldInspectorPlugin::new(),
         PhysicsPlugins::default(),
             PhysicsDebugPlugin::default(),
             PlayerPlugin,
         ))
+        .insert_resource(ItemManager::load_items("./data/items").unwrap())
         .insert_resource(Gravity::ZERO)
         .add_systems(Startup, (setup));
         
@@ -44,18 +52,18 @@ fn main() {
 fn setup(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
-    mut textures: ResMut<Assets<TextureAtlasLayout>>
+    mut textures: ResMut<Assets<TextureAtlasLayout>>,
+    mut item_manager: ResMut<ItemManager>,
 ) {
-    let texture_atlas = TextureAtlasLayout::from_grid(UVec2::new(32,32), 1, 2, None, None);
-
-    let pistol = asset_server.load::<Image>("../assets/pistols.png");
-    commands.spawn((ItemBundle{
-        physics_bundle: PhysicsBundle{
+    let item_data = item_manager.get_item_by_id("glock_17").unwrap();
+    let pistol = asset_server.load::<Image>(item_data.icon_path.to_string());
+    let mut test_pistol = commands.spawn(
+        PhysicsBundle{
             sprite: Sprite{
                 image: pistol,
                 texture_atlas: Some(TextureAtlas{
-                    layout: textures.add(texture_atlas),
-                    index: 0,
+                    layout: textures.add(item_data.get_atlas_layout()),
+                    index: item_data.get_index(),
                 }),
                 custom_size: Some(Vec2::new(50.0, 50.0)),
                 ..default()
@@ -63,18 +71,14 @@ fn setup(
             collider: Collider::capsule(25.0, 0.0),
             transform: Transform::from_xyz(200.0, 0.0, 0.0),
             ..default()
-        },
-        item: Item{
-            icon_info: IconInfo { x: 2, y: 2, rotation: Rotate::Right },
-            name: "Test",
-            strength: 10,
-            max_strength: 10,
         }
-    },
-    ))
-    .with_children(|parent| {
+    );
+    test_pistol.insert(Name::new("test_pistol"));
+    test_pistol.with_children(|parent| {
         parent.spawn(SensorBundle::default());
     });
+    
+    ItemManager::insert_item_into_entity(item_data,test_pistol);
     commands.spawn(SpriteBundle{
         sprite: Sprite {
             custom_size: Some(Vec2::new(100.0, 100.0)),
@@ -83,4 +87,6 @@ fn setup(
         transform: Transform::from_xyz(100.0, 100.0, 0.0),
         ..default()
     });
+
+    
 }

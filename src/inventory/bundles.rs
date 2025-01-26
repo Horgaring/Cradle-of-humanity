@@ -31,7 +31,7 @@ impl ItemSlotBundle {
             background_color: BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.0)),
             imagenode: ImageNode {
                 image: texture,
-                texture_atlas: texture_atlas,
+                texture_atlas,
                 image_mode: NodeImageMode::Stretch,
                 ..default()
             },

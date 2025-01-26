@@ -1,4 +1,6 @@
 pub mod container;
-pub mod shedule;
-pub mod handles;
+mod handles;
 pub mod bundles;
+pub mod manager;
+pub mod components;
+pub mod events;

@@ -1,5 +1,4 @@
 use std::fs;
-use std::str::FromStr;
 use bevy::prelude::{KeyCode, Resource};
 use serde::{ Deserialize, Serialize};
 
@@ -16,11 +15,11 @@ pub struct KeyBoardConfig {
 impl Default for KeyBoardConfig {
     fn default() -> Self {
         Self {
-            forward: KeyCode::KeyW.into(),
-            backward: KeyCode::KeyS.into(),
-            left: KeyCode::KeyA .into(),
-            right: KeyCode::KeyD.into(),
-            jump: KeyCode::Space.into(),
+            forward: KeyCode::KeyW,
+            backward: KeyCode::KeyS,
+            left: KeyCode::KeyA,
+            right: KeyCode::KeyD,
+            jump: KeyCode::Space,
         }
     }
 }

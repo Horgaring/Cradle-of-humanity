@@ -1,78 +1,20 @@
 use bevy::{ 
-    app::{App, Plugin, Startup}, color::Color, input::common_conditions::{input_just_pressed, input_just_released}, prelude::*, ui::widget::NodeImageMode, utils::default};
-use crate::{models::entity::{Item, ItemSlot, Slot}, player::Player};
-use crate::models::entity::IconInfo;
+    app::{App, Plugin, Startup}, color::Color, input::common_conditions::{input_just_pressed, input_just_released}, prelude::*, utils::default};
+use crate::{models::entity::Slot, player::Player};
 use crate::inventory::handles::Interaction;
-use super::{bundles::ItemSlotBundle, handles::*};
+use super::{events::*, handles::*};
 
 const INVENTORY_MAX_WIDTH: i32 = 10;
 pub const CELL_SIZE: f32 = 60.;
 pub struct InventiryPlugin;
 
-/// Event to add an entity to the inventory
-#[derive(Event)]
-pub struct AddEntityToInvEvent{
-    pub inventory: Entity,
-    pub item: Item,
-    pub texture: Handle<Image>,
-    pub texture_atlas: Option<TextureAtlas>
-}
-/// Event to add an entity to the environment inventory
-#[derive(Event)]
-pub struct AddEntityToEnvInvEvent{
-    pub inventory: Entity,
-    pub item: Item,
-    pub parent_item: Entity,
-    pub texture: Handle<Image>,
-    pub texture_atlas: Option<TextureAtlas>
-}
 
-/// Trait for events that add items to an inventory
-pub trait InventoryAddEvent: Event {
-    fn get_inventory(&self) -> Entity;
-    fn get_item(&self) -> Item;
-    fn create_bundle(&self) -> impl Bundle;
-}
-
-impl InventoryAddEvent for AddEntityToInvEvent {
-    fn get_inventory(&self) -> Entity {
-        self.inventory
-    }
-    fn get_item(&self) -> Item {
-        self.item
-    }
-    fn create_bundle(&self) -> impl Bundle {
-        let IconInfo { x, y, .. } = self.item.icon_info;
-        (
-            ItemSlotBundle::new(x as i32, y as i32, self.texture.clone(), self.texture_atlas.clone(), CELL_SIZE),
-            self.item.clone(),
-
-        )
-    }
-}
-
-impl InventoryAddEvent for AddEntityToEnvInvEvent {
-    fn get_inventory(&self) -> Entity {
-        self.inventory
-    }
-    fn get_item(&self) -> Item {
-        self.item.clone()
-    }
-    fn create_bundle(&self) -> impl Bundle {
-        let IconInfo { x, y, .. } = self.item.icon_info;
-        (
-            ItemSlotBundle::new(x as i32, y as i32, self.texture.clone(), self.texture_atlas.clone(), CELL_SIZE),
-            self.item.clone(),
-            LinkedItem{parent: self.parent_item},
-        )
-    }
-}
 
 impl Plugin for InventiryPlugin {
     fn build(&self, app: &mut App) {
         app
             .add_systems(Startup, init_inventory_ui)
-            .add_event::<DropEntityToCellEvent>()
+            .add_event::<PlaceItemToCellEvent>()
             .add_event::<AddEntityToInvEvent>()
             .add_event::<AddEntityToEnvInvEvent>()
             .add_event::<RemoveEntityFromInvEvent>()
@@ -91,7 +33,7 @@ impl Plugin for InventiryPlugin {
                 add_to_inventory::<AddEntityToEnvInvEvent>,
                 //colorize_not_free,
                 place_entity_to_inventory,
-                pickup_item,
+                collision_handle,
                 remove_from_inventory
             ));
             //.init_schedule(PrepareUpdate);
@@ -109,7 +51,7 @@ pub struct InventoryContainer  {
 pub struct EnvironmentContainerMarker{}
 
 #[derive(Component)]
-pub struct LinkedItem{pub parent: Entity}
+pub struct ItemLink{pub parent: Entity}
 
 impl InventoryContainer  {
     pub fn new(width:i32, height: i32) -> Self {
@@ -123,7 +65,6 @@ impl InventoryContainer  {
 }
 fn init_inventory_ui(
     mut commands: Commands,
-    mut event_writer: EventWriter<AddEntityToInvEvent>,
 ) {
     let ui = commands.spawn((Node {
             display: Display::None,
@@ -132,7 +73,7 @@ fn init_inventory_ui(
             justify_content: JustifyContent::SpaceAround,
             ..default()
         },
-        BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5).into()),
+        BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5)),
         UI{}
     )).id();
 
@@ -177,7 +118,7 @@ fn init_inventory_ui(
             flex_wrap: FlexWrap::Wrap,
             ..default()
         },
-        BackgroundColor(Color::linear_rgba(0.0, 0.0, 1.0, 0.5).into()),
+        BackgroundColor(Color::linear_rgba(0.0, 0.0, 1.0, 0.5)),
     
     )).id();
 

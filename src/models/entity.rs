@@ -1,13 +1,12 @@
-
 use bevy::prelude::*;
+use std::sync::Arc;
 
-
-#[derive(Component,Clone, Copy, Eq, Hash, PartialEq)]
+#[derive(Component, Clone, Eq, Hash, PartialEq)]
 pub struct Item {
-    pub name: &'static str,
-    pub strength: i32,
-    pub max_strength: i32,
-    pub icon_info: IconInfo
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub icon_info: IconInfo,
 }
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub struct IconInfo {

@@ -1,13 +1,16 @@
 [package]
-name = "time_is_up"
+name = "cradle_of_humanity"
 version = "0.1.0"
 edition = "2021"
-
+include = ["data"]
 [dependencies]
-bevy = { version = "0.15.0", features = ["serialize"] }
+bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
 avian2d = "0.2.0"
 serde = "1.0.217"
-serde_json = "1.0.134"
+serde_json = "1.0.135"
+anyhow = "1.0.95"
+bevy-inspector-egui = "0.28.1"
+
 #bytes = "1.8.0"
 #quote = "1.0.37"
 #bincode = "1.3.3"

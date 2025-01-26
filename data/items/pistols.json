@@ -1,0 +1,22 @@
+[
+    {
+        "id": "glock_17",
+        "name": "Glock 17",
+        "description": "this is a glock",
+        "icon_path": "./pistols.png",
+        "icon_x": 2,
+        "icon_y": 2,
+        "sprite_info": {
+            "size": [32, 32],
+            "x": 1,
+            "y": 1
+        },
+        "components": [
+            {
+                "Gun": {
+                    "ammo_id": "9mm"
+                }
+            }
+        ]
+    }
+]
