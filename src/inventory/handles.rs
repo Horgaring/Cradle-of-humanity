@@ -2,7 +2,7 @@
 use avian2d::prelude::{Collider, CollisionEnded, CollisionStarted};
 use bevy::prelude::*;
 
-use crate::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, inventory::events::RemoveEntityFromInvEvent, models::entity::{Item, ItemSlot, Rotate, Slot}, player::Player};
+use crate::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::events::RemoveEntityFromInvEvent, models::entity::{Item, ItemSlot, Rotate, Slot}, player::Player};
 
 use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, events::*, manager::ItemManager};
 
@@ -403,10 +403,14 @@ pub(super) fn rotate(
         ),  
     >,
     interaction: ResMut<Interaction>,
+    input : Res<ButtonInput<KeyCode>>,
+    keyboard_config: Res<KeyBoardConfig>,
 ) {
-    let (mut transform, mut entity) = query.get_mut(interaction.active_entity.unwrap()).unwrap();
-    entity.icon_info.rotate();
-    transform.rotation = Quat::from_rotation_z(entity.icon_info.rotation_angle());
+    if input.just_pressed(keyboard_config.rotate_icon) {
+        let (mut transform, mut entity) = query.get_mut(interaction.active_entity.unwrap()).unwrap();
+        entity.icon_info.rotate();
+        transform.rotation = Quat::from_rotation_z(entity.icon_info.rotation_angle());
+    }
 }
 
 fn abort_interaction(mut interaction: ResMut<Interaction>) {

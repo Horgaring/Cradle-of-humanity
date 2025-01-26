@@ -10,6 +10,8 @@ pub struct KeyBoardConfig {
     pub left: KeyCode,
     pub right: KeyCode,
     pub jump: KeyCode,
+    pub open_inventory: KeyCode,
+    pub rotate_icon: KeyCode,
 }
 
 impl Default for KeyBoardConfig {
@@ -20,6 +22,8 @@ impl Default for KeyBoardConfig {
             left: KeyCode::KeyA,
             right: KeyCode::KeyD,
             jump: KeyCode::Space,
+            open_inventory: KeyCode::KeyI,
+            rotate_icon: KeyCode::KeyR,
         }
     }
 }

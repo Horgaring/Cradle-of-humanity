@@ -1,0 +1,9 @@
+{
+  "forward": "KeyW",
+  "backward": "KeyS",
+  "left": "KeyA",
+  "right": "KeyD",
+  "jump": "Space",
+  "open_inventory": "KeyI",
+  "rotate_icon": "KeyR"
+}

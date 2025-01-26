@@ -1,6 +1,7 @@
 use bevy::{ 
     app::{App, Plugin, Startup}, color::Color, input::common_conditions::{input_just_pressed, input_just_released}, prelude::*, utils::default};
-use crate::{models::entity::Slot, player::Player};
+use bevy_inspector_egui::bevy_egui::systems::InputResources;
+use crate::{config::KeyBoardConfig, models::entity::Slot, player::Player};
 use crate::inventory::handles::Interaction;
 use super::{events::*, handles::*};
 
@@ -19,16 +20,14 @@ impl Plugin for InventiryPlugin {
             .add_event::<AddEntityToEnvInvEvent>()
             .add_event::<RemoveEntityFromInvEvent>()
             .add_systems(Update, (
-                open_inventory_window
-                    .run_if(input_just_pressed(KeyCode::KeyI)),
+                open_inventory_window,
                 grab_entity
                     .run_if(Player::is_inv_open),
                 drop_entity
                     .run_if(Interaction::is_active)
                     .run_if(input_just_released(MouseButton::Left)),
                 rotate
-                    .run_if(Player::is_inv_open)
-                    .run_if(input_just_pressed(KeyCode::KeyR)),
+                    .run_if(Player::is_inv_open),
                 add_to_inventory::<AddEntityToInvEvent>,
                 add_to_inventory::<AddEntityToEnvInvEvent>,
                 //colorize_not_free,
@@ -178,20 +177,20 @@ fn create_grid(
 fn open_inventory_window(
     mut query: Query<&mut Node,  With<UI>>,
     mut player_query: Query<&mut Player>,
+    input: Res<ButtonInput<KeyCode>>,
+    keyboard_config: Res<KeyBoardConfig>,
 ) {
-    let mut player = player_query.single_mut();
-    
-    let mut style = query.single_mut();
-    if style.display == Display::None {
-        style.display = Display::Flex;
-        player.inv_open = true;
-    } else {
-        style.display = Display::None;
-        player.inv_open = false;
-        
+    if input.just_pressed(keyboard_config.open_inventory) {
+        let mut player = player_query.single_mut();
+        let mut style = query.single_mut();
+        if style.display == Display::None {
+            style.display = Display::Flex;
+            player.inv_open = true;
+        } else {
+            style.display = Display::None;
+            player.inv_open = false;
+        }
     }
-        
-    
 }
 fn colorize_not_free(
     mut query: Query<(&mut BackgroundColor, &Slot)>,

@@ -44,8 +44,15 @@ fn main() {
     else
     {
         info!("Keyboard config file found at: {}", KEYBOARD_CONFIG_PATH);
-        let config = KeyBoardConfig::load_from_file(KEYBOARD_CONFIG_PATH).unwrap();
-        app.insert_resource(config);
+        match KeyBoardConfig::load_from_file(KEYBOARD_CONFIG_PATH) {
+            Ok(config) => {
+                app.insert_resource(config);
+            },
+            Err(err) => {
+                error!("Failed to load keyboard config: {}", err);
+                app.insert_resource(KeyBoardConfig::generate_default(KEYBOARD_CONFIG_PATH));
+            }
+        }
     }
     app.run();
 }
