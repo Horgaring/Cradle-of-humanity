@@ -128,6 +128,7 @@ fn setup_player(
                 ..default()
             },
             Sprite {
+                custom_size: Some(Vec2::new(32.0, 32.0)),
                 image: asset_server.load(PLAYER_SPRITE),
                 texture_atlas: Some(TextureAtlas {
                     layout: texture_atlas_handle,

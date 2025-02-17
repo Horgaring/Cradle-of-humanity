@@ -1,5 +1,6 @@
 use bevy::{prelude::*, window::WindowResolution};
-use time_is_up::{inventory::container::InventiryPlugin, player::{Player, PlayerPlugin}};
+use map::{noise::PerlinNoise, resources::GameMap, spawn::spawn_map};
+use time_is_up::{inventory::container::InventiryPlugin, player::PlayerPlugin};
 
 
 fn main() {
@@ -41,6 +42,7 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut Windows: Query<&Window>,
+    textures: Res<AssetServer>,
 ) {
     commands.spawn(SpriteBundle{
         
@@ -51,6 +53,10 @@ fn setup(
         transform: Transform::from_xyz(100.0, 100.0, 0.0),
         ..default()
     });
+
+    let mut game_map = GameMap::new((112, 112));
+    game_map.generate_map(&PerlinNoise::new(256), 3.0);
+    spawn_map(commands, textures.load("../assets/Grass-Spritesheet(1).png"), &game_map, textures);
 
 }
 

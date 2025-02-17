@@ -1,0 +1,12 @@
+[package]
+name = "map"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0.95"
+bevy = "0.15.2"
+bincode = "1.3.3"
+image = "0.25.5"
+rand = "0.9.0"
+serde = "1.0.217"
