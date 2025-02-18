@@ -2,9 +2,11 @@
 use avian2d::prelude::{Collider, CollisionEnded, CollisionStarted};
 use bevy::prelude::*;
 
-use crate::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::events::RemoveEntityFromInvEvent, models::entity::{Item, ItemSlot, Rotate, Slot}, player::Player};
+use coh_config::KeyBoardConfig;
+use coh_item::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, manager::ItemManager, models::entity::{Item, ItemSlot, Rotate, Slot}};
+use coh_player::Player;
 
-use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, events::*, manager::ItemManager};
+use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, events::*};
 
 #[derive(Resource)]
 pub struct Interaction {
@@ -51,7 +53,7 @@ pub fn grab_entity(
         ),
         (
             With<Item>,
-            With<crate::models::entity::ItemSlot>,
+            With<ItemSlot>,
         ),
     >,
     mut commands: Commands,
@@ -348,7 +350,7 @@ pub fn drop_entity(
         (
             &mut BackgroundColor,
             &mut GlobalTransform,
-            &mut crate::models::entity::Item,
+            &mut Item,
         ),
         Without<Slot>,
     >,
@@ -399,7 +401,7 @@ pub(super) fn rotate(
     mut query: Query<
         (
             &mut Transform,
-            &mut crate::models::entity::Item,
+            &mut Item,
         ),  
     >,
     interaction: ResMut<Interaction>,

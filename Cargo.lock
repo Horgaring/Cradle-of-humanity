@@ -1674,6 +1674,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "coh_config"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "coh_inventory"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "avian2d",
+ "bevy",
+ "coh_config",
+ "coh_item",
+ "coh_player",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "coh_item"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "avian2d",
+ "bevy",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "coh_player"
+version = "0.1.0"
+dependencies = [
+ "avian2d",
+ "bevy",
+ "coh_config",
+]
+
+[[package]]
 name = "combine"
 version = "4.6.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1879,6 +1922,10 @@ dependencies = [
  "avian2d",
  "bevy",
  "bevy-inspector-egui",
+ "coh_config",
+ "coh_inventory",
+ "coh_item",
+ "coh_player",
  "serde",
  "serde_json",
 ]

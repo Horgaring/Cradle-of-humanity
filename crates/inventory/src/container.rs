@@ -1,9 +1,9 @@
 use bevy::{ 
     app::{App, Plugin, Startup}, color::Color, input::common_conditions::{input_just_pressed, input_just_released}, prelude::*, utils::default};
-use bevy_inspector_egui::bevy_egui::systems::InputResources;
-use crate::{config::KeyBoardConfig, models::entity::Slot, player::Player};
-use crate::inventory::handles::Interaction;
-use super::{events::*, handles::*};
+use coh_config::KeyBoardConfig;
+use coh_item::models::entity::Slot;
+use coh_player::Player;
+use crate::{events::*, handles::*};
 
 const INVENTORY_MAX_WIDTH: i32 = 10;
 pub const CELL_SIZE: f32 = 60.;
@@ -24,7 +24,7 @@ impl Plugin for InventiryPlugin {
                 grab_entity
                     .run_if(Player::is_inv_open),
                 drop_entity
-                    .run_if(Interaction::is_active)
+                    .run_if(crate::handles::Interaction::is_active)
                     .run_if(input_just_released(MouseButton::Left)),
                 rotate
                     .run_if(Player::is_inv_open),
@@ -61,7 +61,8 @@ impl InventoryContainer  {
         let items = Vec::new();
         InventoryContainer { width, height, items  }
     }
-}
+}    
+
 fn init_inventory_ui(
     mut commands: Commands,
 ) {
@@ -125,7 +126,7 @@ fn init_inventory_ui(
     commands.entity(ui).add_children(&[environment_side_id, child2, player_inv_node]);
     
     // Finally insert the resource
-    commands.insert_resource(Interaction::new(ui)); 
+    commands.insert_resource(crate::handles::Interaction::new(ui)); 
 
     let mut player_inv = InventoryContainer::new(10, 5);
     let player_inv_id = commands.spawn((

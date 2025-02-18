@@ -1,6 +1,5 @@
 use bevy::{asset::Handle, color::Color, image::Image, prelude::{Bundle, ImageNode, Transform}, sprite::TextureAtlas, ui::{widget::NodeImageMode, BackgroundColor, Node, PositionType, Val}, utils::default};
-
-use crate::models::entity::ItemSlot;
+use coh_item::models::entity::ItemSlot;
 
 #[derive(Bundle)]
 pub struct ItemSlotBundle {

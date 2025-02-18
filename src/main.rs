@@ -3,8 +3,10 @@ use std::fs;
 use avian2d::{prelude::{Collider, Gravity, PhysicsDebugPlugin}, PhysicsPlugins};
 use bevy::{prelude::*, window::WindowResolution};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
-use cradle_of_humanity::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, config::KeyBoardConfig, inventory::manager::ItemManager, models::entity::{IconInfo, Item, Rotate}, player::PlayerPlugin};
-use cradle_of_humanity::inventory::container::InventiryPlugin;
+use coh_config::KeyBoardConfig;
+use coh_inventory::container::InventiryPlugin;
+use coh_item::{bundles::{PhysicsBundle, SensorBundle}, manager::ItemManager};
+use coh_player::PlayerPlugin;
 
 const KEYBOARD_CONFIG_PATH: &str = "./keyboard-config.json";
 

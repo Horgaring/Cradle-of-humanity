@@ -4,7 +4,7 @@ use bevy::{
     input::mouse::MouseWheel,
     prelude::*,
 };
-use crate::config::KeyBoardConfig;
+use coh_config::KeyBoardConfig;
 
 #[derive(Component)]
 pub struct PlayerPlugin;
