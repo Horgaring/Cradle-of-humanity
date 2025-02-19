@@ -1,0 +1,11 @@
+[package]
+name = "coh_item"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
+avian2d = "0.2.0"
+serde = "1.0.217"
+serde_json = "1.0.135"
+anyhow = "1.0.95"

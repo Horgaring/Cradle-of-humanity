@@ -1,19 +1,20 @@
 [package]
-name = "time_is_up"
+name = "cradle_of_humanity"
 version = "0.1.0"
 edition = "2021"
-
+include = ["data"]
 [dependencies]
 anyhow = "1.0.95"
 bevy = "0.15.1"
 serde = "1.0.217"
+avian2d = "0.2.0"
 map = { path = "crates/map" }
-
-[workspace]
-resolver = "2"
-members = ["crates/map"]
+bevy-inspector-egui = "0.28.1"
+coh_inventory = { path = "crates/inventory" }
+coh_player = { path = "crates/player" }
+coh_item = { path = "crates/item" }
+coh_config = { path = "crates/config" }
 
 
 [profile.dev]
 opt-level = 3
-

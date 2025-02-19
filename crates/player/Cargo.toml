@@ -1,0 +1,9 @@
+[package]
+name = "coh_player"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+coh_config = { path = "../config" }
+bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
+avian2d = "0.2.0"
