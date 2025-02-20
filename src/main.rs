@@ -6,7 +6,7 @@ use avian2d::{prelude::{Collider, Gravity, PhysicsDebugPlugin}, PhysicsPlugins};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
 use coh_config::KeyBoardConfig;
 use coh_inventory::container::InventiryPlugin;
-use coh_item::{bundles::{PhysicsBundle, SensorBundle}, manager::ItemManager};
+use coh_item::{bundles::ItemBuilder, manager::ItemManager};
 use coh_player::PlayerPlugin;
 
 const KEYBOARD_CONFIG_PATH: &str = "./keyboard-config.json";
@@ -66,28 +66,19 @@ fn setup(
 ) {
     let item_data = item_manager.get_item_by_id("glock_17").unwrap();
     let pistol = textures.load::<Image>(item_data.icon_path.to_string());
-    let mut test_pistol = commands.spawn(
-        PhysicsBundle{
-            sprite: Sprite{
-                image: pistol,
-                texture_atlas: Some(TextureAtlas{
-                    layout: textures.add(item_data.get_atlas_layout()),
-                    index: item_data.get_index(),
-                }),
-                custom_size: Some(Vec2::new(50.0, 50.0)),
-                ..default()
-            },
-            collider: Collider::capsule(25.0, 0.0),
-            transform: Transform::from_xyz(200.0, 0.0, 0.0),
+    let mut test_pistol = ItemBuilder::new(item_data.get_item())
+        .with_sprite(Sprite{
+            image: pistol,
+            texture_atlas: Some(TextureAtlas{
+                layout: textures.add(item_data.get_atlas_layout()),
+                index: item_data.get_index(),
+            }),
+            custom_size: Some(Vec2::new(50.0, 50.0)),
             ..default()
-        }
-    );
-    test_pistol.insert(Name::new("test_pistol"));
-    test_pistol.with_children(|parent| {
-        parent.spawn(SensorBundle::default());
-    });
+        })
+        .spawn(&mut commands);
     
-    ItemManager::insert_item_into_entity(item_data,test_pistol);
+    ItemManager::insert_item_into_entity(item_data,commands.entity(test_pistol));
     commands.spawn(SpriteBundle{
         sprite: Sprite {
             custom_size: Some(Vec2::new(100.0, 100.0)),

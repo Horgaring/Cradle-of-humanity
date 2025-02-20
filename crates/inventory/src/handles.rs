@@ -3,7 +3,7 @@ use avian2d::prelude::{Collider, CollisionEnded, CollisionStarted};
 use bevy::prelude::*;
 
 use coh_config::KeyBoardConfig;
-use coh_item::{bundles::{ItemBundle, PhysicsBundle, SensorBundle}, manager::ItemManager, models::entity::{Item, ItemSlot, Rotate, Slot}};
+use coh_item::{ bundles::ItemBuilder, manager::ItemManager, models::entity::{Item, ItemSlot, Rotate, Slot}};
 use coh_player::Player;
 
 use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, events::*};
@@ -206,24 +206,18 @@ pub(super) fn place_entity_to_inventory(
                 }
             }
             else if let Err(_marker) = entity_query_with_marker.get_mut(event.entity) {
-                
-                let _sprite_id = commands.spawn(PhysicsBundle{
-                        sprite: Sprite{
-                            image: image.image.clone(),
-                            texture_atlas: Some(TextureAtlas{
-                                layout: image.texture_atlas.as_ref().unwrap().layout.clone(),
-                                index: item_manager.get_item_by_id(&item.id).unwrap().get_index(),
-                            }),
-                            custom_size: Some(Vec2::new(50.0, 50.0)),
-                            ..default()
-                        },
-                        collider: Collider::capsule(25.0, 0.0),
-                        transform: *player_query.single(),
-                        ..default()
-                },)
-                .with_children(|parent| {
-                    parent.spawn(SensorBundle::default());
-                }).id();
+                let _sprite_id = ItemBuilder::new(item.clone())
+                    .with_item_bundle(| mut bundle|{
+                        bundle.transform = player_query.single().clone();
+                        bundle
+                    })
+                    .with_sprite(Sprite {
+                        image: image.image.clone(),
+                        texture_atlas: image.texture_atlas.clone(),
+                        custom_size: Some(Vec2::new(50.0, 50.0)),
+                        ..Default::default()
+                    })
+                    .spawn(&mut commands);
                 ItemManager::insert_item_into_entity(&item_manager.get_item_by_id(&item.id).unwrap(),
                     commands.entity(_sprite_id));
                 let entity_to_remove = event.entity;
