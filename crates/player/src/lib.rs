@@ -15,7 +15,7 @@ impl Plugin for PlayerPlugin {
             .add_systems(Update, (
                 player_movement,
                 zoom_scale,
-                execute_animations));
+                ));
     }
 }
 
@@ -74,48 +74,48 @@ impl AnimationConfig {
     }
 }
 
-fn execute_animations(
-    time: Res<Time>,
-    mut query: Query<(&mut AnimationConfig, &mut Sprite)>,
-) {
-    for (mut config, mut sprite) in &mut query {
-        let atlas = sprite.texture_atlas.as_mut().unwrap();
-        if config.animation_state == AnimationState::Idle {
-            if atlas.index != config.idle_sprite_index {
-                atlas.index = config.idle_sprite_index;
-            }
-            return;
-        }
+// fn execute_animations(
+//     time: Res<Time>,
+//     mut query: Query<(&mut AnimationConfig, &mut Sprite)>,
+// ) {
+//     for (mut config, mut sprite) in &mut query {
+//         let atlas = sprite.texture_atlas.as_mut().unwrap();
+//         if config.animation_state == AnimationState::Idle {
+//             if atlas.index != config.idle_sprite_index {
+//                 atlas.index = config.idle_sprite_index;
+//             }
+//             return;
+//         }
 
-        if config.animation_state == AnimationState::Walk {
-            if atlas.index <= config.first_sprite_index
-                || atlas.index >= config.last_sprite_index
-            {
-                atlas.index = config.first_sprite_index;
-            }
-            config.frame_timer.tick(time.delta());
-            if config.frame_timer.just_finished() {
-                atlas.index = if atlas.index == config.last_sprite_index {
-                    config.first_sprite_index
-                } else {
-                    atlas.index + 1
-                };
-            }
-        }
-    }
-}
+//         if config.animation_state == AnimationState::Walk {
+//             if atlas.index <= config.first_sprite_index
+//                 || atlas.index >= config.last_sprite_index
+//             {
+//                 atlas.index = config.first_sprite_index;
+//             }
+//             config.frame_timer.tick(time.delta());
+//             if config.frame_timer.just_finished() {
+//                 atlas.index = if atlas.index == config.last_sprite_index {
+//                     config.first_sprite_index
+//                 } else {
+//                     atlas.index + 1
+//                 };
+//             }
+//         }
+//     }
+// }
 
-const PLAYER_SPRITE: &str = "../assets/32px_character.png";
+const PLAYER_SPRITE: &str = "../assets/character.png";
 
 fn setup_player(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     mut textures: ResMut<Assets<TextureAtlasLayout>>,
 ) {
-    let texture_atlas = TextureAtlasLayout::from_grid(UVec2::new(32,32), 6, 2, None, None);
+    let texture_atlas = TextureAtlasLayout::from_grid(UVec2::new(32,32), 3, 1, None, None);
 
     let texture_atlas_handle = textures.add(texture_atlas);
-    let animation_config = AnimationConfig::new(0, 6, 11, 10);
+    //let animation_config = AnimationConfig::new(0, 6, 11, 10);
     commands
         .spawn((
             Player {
@@ -126,7 +126,7 @@ fn setup_player(
                 ..default()
             },
             RigidBody::Kinematic,
-            Collider::capsule(20.0, 20.0),
+            Collider::capsule(5.0, 20.0),
             LinearVelocity::ZERO,
             GravityScale(1.0),
             Sprite {
@@ -140,7 +140,7 @@ fn setup_player(
                 ..default()
             },
             Transform::from_xyz(0.0, 0.0, 0.0),
-            animation_config,
+            //animation_config,
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -155,34 +155,41 @@ fn setup_player(
 fn player_movement(
     input: Res<ButtonInput<KeyCode>>,
     keyboard_config: Res<KeyBoardConfig>,
-    mut query: Query<(&mut Sprite, &mut LinearVelocity, &mut AnimationConfig, &Player)>,
+    mut query: Query<(&mut Sprite, &mut LinearVelocity, &Player)>,
 ) {
-    let (mut sprite, mut velocity, mut anim_config, player) = query.single_mut();
-
+    let (mut sprite, mut velocity, player) = query.single_mut();
+    let index = &mut sprite.texture_atlas.as_mut().unwrap().index;
     let mut movement = Vec2::ZERO;
 
     if input.pressed(keyboard_config.forward) {
         movement.y += 1.0;
+        *index = 2;
     }
     if input.pressed(keyboard_config.backward) {
         movement.y -= 1.0;
-    }
+        *index = 0;
+    }  
     if input.pressed(keyboard_config.left) {
         movement.x -= 1.0;
+        *index = 1;
         sprite.flip_x = true;
     }
     if input.pressed(keyboard_config.right) {
         movement.x += 1.0;
+        *(&mut sprite.texture_atlas.as_mut().unwrap().index) = 1;
         sprite.flip_x = false;
     }
 
-    // Normalize the movement vector to prevent faster diagonal movement
-    if movement != Vec2::ZERO {
-        movement = movement.normalize();
-        anim_config.animation_state = AnimationState::Walk;
-    } else {
-        anim_config.animation_state = AnimationState::Idle;
-    }
+    // Normalize the movement vectorif movement != Vec2::ZERO {
+    //     movement = movement.normalize();
+    //     anim_config.animation_state = AnimationState::Walk;
+    // } else {
+    //     anim_config.animation_state = AnimationState::Idle;
+    // }ize();
+    //     anim_config.animation_state = AnimationState::Walk;
+    // } else {
+    //     anim_config.animation_state = AnimationState::Idle;
+    // }
 
     // Set the velocity
     velocity.0 = movement * player.speed;
