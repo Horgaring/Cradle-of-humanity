@@ -14,7 +14,8 @@ coh_inventory = { path = "crates/inventory" }
 coh_player = { path = "crates/player" }
 coh_item = { path = "crates/item" }
 coh_config = { path = "crates/config" }
-
+coh_ui = { path = "crates/ui" }
+coh_common = { path = "crates/common" }
 
 [profile.dev]
 opt-level = 3

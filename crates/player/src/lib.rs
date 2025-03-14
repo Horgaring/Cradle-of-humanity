@@ -6,7 +6,6 @@ use bevy::{
 };
 use coh_config::KeyBoardConfig;
 
-#[derive(Component)]
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {

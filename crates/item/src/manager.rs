@@ -123,7 +123,6 @@ struct SpriteInfo {
 
 #[cfg(test)]
 mod tests {
-    use crate::inventory::components::ItemAttribute;
 
     use super::*;
 

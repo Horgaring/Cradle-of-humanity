@@ -1,5 +1,5 @@
 use bevy::{ 
-    app::{App, Plugin, Startup}, color::Color, input::common_conditions::{input_just_pressed, input_just_released}, prelude::*, utils::default};
+    app::{App, Plugin, Startup}, color::Color, input::common_conditions::input_just_released, prelude::*, utils::default};
 use coh_config::KeyBoardConfig;
 use coh_item::models::entity::Slot;
 use coh_player::Player;
@@ -73,7 +73,7 @@ fn init_inventory_ui(
             justify_content: JustifyContent::SpaceAround,
             ..default()
         },
-        BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5)),
+        BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.7)),
         UI{}
     )).id();
 
@@ -118,8 +118,6 @@ fn init_inventory_ui(
             flex_wrap: FlexWrap::Wrap,
             ..default()
         },
-        BackgroundColor(Color::linear_rgba(0.0, 0.0, 1.0, 0.5)),
-    
     )).id();
 
     // Then set up the parent-child relationship
@@ -164,6 +162,7 @@ fn create_grid(
                         ..default()
                     },                    
                     BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5).into()),
+                    BorderColor(Color::linear_rgba(0.2, 0.2, 0.2, 1.0).into()),
                 )); 
                 let cell = Slot { id: entity_commands.id(), x, y, item: None, is_free: true ,inventory: inventory.0};
                 

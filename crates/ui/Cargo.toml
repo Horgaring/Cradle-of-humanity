@@ -1,0 +1,9 @@
+[package]
+name = "coh_ui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy_widgets = { git = "https://github.com/Horgaring/bevy_widgets" ,tag = "v0.15.0"}
+bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
+coh_common = { path = "../common" }

@@ -1417,6 +1417,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bevy_widgets"
+version = "0.1.0"
+source = "git+https://github.com/Horgaring/bevy_widgets?tag=v0.15.0#71d548790edf291de9abbdde4803b96817af5c53"
+dependencies = [
+ "bevy",
+]
+
+[[package]]
 name = "bevy_window"
 version = "0.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1758,6 +1766,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "coh_common"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+]
+
+[[package]]
 name = "coh_config"
 version = "0.1.0"
 dependencies = [
@@ -1798,6 +1813,15 @@ dependencies = [
  "avian2d",
  "bevy",
  "coh_config",
+]
+
+[[package]]
+name = "coh_ui"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_widgets",
+ "coh_common",
 ]
 
 [[package]]
@@ -2012,10 +2036,12 @@ dependencies = [
  "avian2d",
  "bevy",
  "bevy-inspector-egui",
+ "coh_common",
  "coh_config",
  "coh_inventory",
  "coh_item",
  "coh_player",
+ "coh_ui",
  "map",
  "serde",
 ]
