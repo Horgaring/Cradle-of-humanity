@@ -1,6 +1,8 @@
-use bevy::{asset::Handle, color::Color, image::Image, prelude::{Bundle, Entity, Event}, sprite::TextureAtlas, ui::BackgroundColor};
+use bevy::{asset::Handle, image::Image, prelude::{Bundle, Entity, Event}, sprite::TextureAtlas};
 use coh_item::models::entity::{IconInfo, Item};
-use super::{bundles::ItemSlotBundle, container::{ItemLink, CELL_SIZE}};
+use crate::container::{ItemLink, CELL_SIZE};
+
+use super::bundles::*;
 
 #[derive(Event)]
 pub struct PlaceItemToCellEvent {

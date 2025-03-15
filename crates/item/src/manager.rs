@@ -1,6 +1,6 @@
 use std::{collections::HashMap, fs, io::BufReader};
 
-use bevy::{math::{UVec2, Vec2}, prelude::{Commands, EntityCommands, Resource}, sprite::TextureAtlasLayout};
+use bevy::{math::UVec2, prelude::{Commands, EntityCommands, Resource}, sprite::TextureAtlasLayout};
 use serde::{Deserialize, Serialize};
 use anyhow::Result;
 
@@ -115,10 +115,10 @@ impl ItemData {
     }
 }
 #[derive(Serialize, Deserialize)]
-struct SpriteInfo {
-    size: UVec2,
-    x: u32,
-    y: u32,
+pub struct SpriteInfo {
+    pub size: UVec2,
+    pub x: u32,
+    pub y: u32,
 }
 
 #[cfg(test)]

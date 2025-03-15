@@ -2,7 +2,7 @@ use bevy::{
     app::{ Plugin, Startup, Update },
     color::Color,
     ecs::{
-        component::Component, entity::Entity, event::{Event, EventWriter}, query::{ QueryState, With }, system::*, world::World
+        component::Component, entity::Entity, query::{ QueryState, With }, system::*, world::World
     },
     hierarchy::{ BuildChildren, ChildBuild },
     input::{ keyboard::KeyCode, ButtonInput },
@@ -50,7 +50,7 @@ fn setup(mut commands: Commands) {
         });
 }
 
-fn spawn_slots(mut slot_container: &mut EntityCommands<'_>) {
+fn spawn_slots(slot_container: &mut EntityCommands<'_>) {
     slot_container.with_children(|parent| {
         parent.spawn((
             Node {
@@ -63,7 +63,7 @@ fn spawn_slots(mut slot_container: &mut EntityCommands<'_>) {
     });
 }
 
-fn spawn_progress_bar<'a>(mut commands: &mut EntityCommands<'a>) -> Entity {
+fn spawn_progress_bar<'a>(commands: &mut EntityCommands<'a>) -> Entity {
     let mut progressbar = ProgressBar::new(100.0);
     progressbar.step = 10.0;
     let mut entity: Entity = Entity::from_raw(0);
@@ -103,12 +103,12 @@ fn spawn_progress_bar<'a>(mut commands: &mut EntityCommands<'a>) -> Entity {
 }
 
 fn update_progress(
-    mut world: &mut World,
+    world: &mut World,
     params: &mut SystemState<(Res<Time>, ResMut<ActionQueue>)>,
-    mut q: &mut QueryState<(&mut ProgressBar, &mut Visibility), With<ProgressBarMarker>>,
+    q: &mut QueryState<(&mut ProgressBar, &mut Visibility), With<ProgressBarMarker>>,
     mut active: Local<bool>
 ) {
-    let (time, mut action_queue) = params.get_mut(world);
+    let (time, action_queue) = params.get_mut(world);
     let delta = time.delta_secs();
     let has_action = action_queue.front().is_some();
     let action = if has_action { action_queue.front().unwrap().get_timer_step() } else { 1.0 };
@@ -145,12 +145,11 @@ struct TestAction {
 }
 
 impl Action for TestAction {
-    fn execute(&mut self, world: &mut World) {}
+    fn execute(&mut self, world: &mut World) {
+        let _ = world;
+    }
 
     fn get_timer_step(&self) -> f32 {
         self.step
     }
 }
-
-#[derive(Event)]
-struct ExecuteActionEvent(Box<dyn Action>);

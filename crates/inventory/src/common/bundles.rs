@@ -1,5 +1,5 @@
-use bevy::{asset::Handle, color::Color, image::Image, prelude::{Bundle, ImageNode, Transform}, sprite::TextureAtlas, ui::{widget::NodeImageMode, BackgroundColor, Node, PositionType, Val}, utils::default};
-use coh_item::models::entity::ItemSlot;
+use bevy::{asset::Handle, color::Color, image::Image, prelude::{Bundle, ImageNode, Transform}, sprite::TextureAtlas, ui::{widget::NodeImageMode, BackgroundColor, Node, PositionType, Val, ZIndex}, utils::default};
+use crate::common::slot::ItemSlot;
 
 #[derive(Bundle)]
 pub struct ItemSlotBundle {
@@ -8,6 +8,7 @@ pub struct ItemSlotBundle {
     transform: Transform,
     background_color: BackgroundColor,
     imagenode: ImageNode,
+    z_index: ZIndex
 }
 
 impl ItemSlotBundle {
@@ -34,6 +35,7 @@ impl ItemSlotBundle {
                 image_mode: NodeImageMode::Stretch,
                 ..default()
             },
+            z_index: ZIndex(10)
         }
     }
 }

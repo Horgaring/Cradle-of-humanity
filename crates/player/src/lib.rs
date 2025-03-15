@@ -1,4 +1,3 @@
-use std::time::Duration;
 use avian2d::prelude::{Collider, GravityScale, LinearVelocity, RigidBody};
 use bevy::{
     input::mouse::MouseWheel,
@@ -38,40 +37,40 @@ impl Player {
     }
 }
 
-#[derive(Component)]
-pub struct AnimationConfig {
-    idle_sprite_index: usize,
-    first_sprite_index: usize,
-    last_sprite_index: usize,
-    frame_timer: Timer,
-    animation_state: AnimationState,
-}
-#[derive(PartialEq)]
-enum AnimationState {
-    Idle = 0,
-    Walk = 1,
-    //Run = 2,
-    //Jump = 3,
-}
+// #[derive(Component)]
+// pub struct AnimationConfig {
+//     idle_sprite_index: usize,
+//     first_sprite_index: usize,
+//     last_sprite_index: usize,
+//     frame_timer: Timer,
+//     animation_state: AnimationState,
+// }
+// #[derive(PartialEq)]
+// enum AnimationState {
+//     Idle = 0,
+//     Walk = 1,
+//     //Run = 2,
+//     //Jump = 3,
+// }
 
-impl AnimationConfig {
-    fn new(idle: usize, first: usize, last: usize, fps: u8) -> Self {
-        Self {
-            idle_sprite_index: idle,
-            first_sprite_index: first,
-            last_sprite_index: last,
-            frame_timer: Self::timer_from_fps(fps),
-            animation_state: AnimationState::Idle,
-        }
-    }
+// impl AnimationConfig {
+//     fn new(idle: usize, first: usize, last: usize, fps: u8) -> Self {
+//         Self {
+//             idle_sprite_index: idle,
+//             first_sprite_index: first,
+//             last_sprite_index: last,
+//             frame_timer: Self::timer_from_fps(fps),
+//             animation_state: AnimationState::Idle,
+//         }
+//     }
 
-    fn timer_from_fps(fps: u8) -> Timer {
-        Timer::new(
-            Duration::from_secs_f32(1.0 / (fps as f32)),
-            TimerMode::Repeating,
-        )
-    }
-}
+//     fn timer_from_fps(fps: u8) -> Timer {
+//         Timer::new(
+//             Duration::from_secs_f32(1.0 / (fps as f32)),
+//             TimerMode::Repeating,
+//         )
+//     }
+// }
 
 // fn execute_animations(
 //     time: Res<Time>,

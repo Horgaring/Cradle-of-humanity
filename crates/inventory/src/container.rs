@@ -1,9 +1,9 @@
 use bevy::{ 
     app::{App, Plugin, Startup}, color::Color, input::common_conditions::input_just_released, prelude::*, utils::default};
 use coh_config::KeyBoardConfig;
-use coh_item::models::entity::Slot;
+use crate::common::slot::Slot;
 use coh_player::Player;
-use crate::{events::*, handles::*};
+use crate::{common::events::*, handles::*};
 
 const INVENTORY_MAX_WIDTH: i32 = 10;
 pub const CELL_SIZE: f32 = 60.;
@@ -23,6 +23,9 @@ impl Plugin for InventiryPlugin {
                 open_inventory_window,
                 grab_entity
                     .run_if(Player::is_inv_open),
+                move_entity
+                    .run_if(Player::is_inv_open)
+                    .after(grab_entity),
                 drop_entity
                     .run_if(crate::handles::Interaction::is_active)
                     .run_if(input_just_released(MouseButton::Left)),
@@ -30,9 +33,9 @@ impl Plugin for InventiryPlugin {
                     .run_if(Player::is_inv_open),
                 add_to_inventory::<AddEntityToInvEvent>,
                 add_to_inventory::<AddEntityToEnvInvEvent>,
-                //colorize_not_free,
                 place_entity_to_inventory,
-                collision_handle,
+                collision_start,
+                collision_end,
                 remove_from_inventory
             ));
             //.init_schedule(PrepareUpdate);
@@ -104,13 +107,13 @@ fn init_inventory_ui(
     commands.entity(environment_side_id).add_children(&[environment_inv_id]);
 
     // create equipment inventory
-    let child2 = commands.spawn((Node {
+    let child2 = commands.spawn(Node {
             width: Val::Px(400.0),
             ..default()
-    })).id();
+    }).id();
 
     // create player inventory
-    let mut player_inv_node = commands.spawn((Node{
+    let player_inv_node = commands.spawn((Node{
             width: Val::Px(600.0),
             height: Val::Percent(100.0),
             overflow: Overflow::clip_y(),
@@ -189,17 +192,6 @@ fn open_inventory_window(
         } else {
             style.display = Display::None;
             player.inv_open = false;
-        }
-    }
-}
-fn colorize_not_free(
-    mut query: Query<(&mut BackgroundColor, &Slot)>,
-) {
-    for (mut color, slot) in query.iter_mut() {
-        if !slot.is_free {
-            color.0 = Color::linear_rgba(1.0, 0.0, 0.0, 1.);
-        } else {
-            color.0 = Color::linear_rgba(0.0, 0.0, 0.0, 0.);
         }
     }
 }

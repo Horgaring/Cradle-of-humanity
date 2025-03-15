@@ -1,4 +1,3 @@
-use std::f32::consts::PI;
 use rand::Rng;
 use image::{ImageBuffer, Rgb};
 
@@ -11,11 +10,11 @@ pub struct PerlinNoise {
 
 impl PerlinNoise {
     pub fn new(size: usize) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut vectors: Vec<Vec<u16>> = vec![vec![0; size]; size];
         for x in 0..size {
             for y in 0..size {
-                vectors[x][y] = rng.gen_range(0..360);
+                vectors[x][y] = rng.random_range(0..360);
             }
         }
         Self { 
@@ -27,11 +26,11 @@ impl PerlinNoise {
     }
 
     pub fn with_octaves(size: usize, octaves: u32, persistence: f32, lacunarity: f32) -> Self {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let mut vectors: Vec<Vec<u16>> = vec![vec![0; size]; size];
         for x in 0..size {
             for y in 0..size {
-                vectors[x][y] = rng.gen_range(0..360);
+                vectors[x][y] = rng.random_range(0..360);
             }
         }
         Self { 

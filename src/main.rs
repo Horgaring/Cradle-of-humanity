@@ -3,8 +3,7 @@ use coh_ui::UIPlugin;
 use map::{ noise::PerlinNoise, resources::GameMap, spawn::spawn_map };
 use std::fs;
 
-use avian2d::{ prelude::{ Collider, Gravity, PhysicsDebugPlugin }, PhysicsPlugins };
-use bevy_inspector_egui::quick::WorldInspectorPlugin;
+use avian2d::{ prelude::{ Gravity, PhysicsDebugPlugin }, PhysicsPlugins };
 use coh_config::KeyBoardConfig;
 use coh_inventory::container::InventiryPlugin;
 use coh_item::{ bundles::ItemBuilder, manager::ItemManager };
@@ -59,18 +58,18 @@ fn main() {
 fn setup(
     mut commands: Commands,
     textures: Res<AssetServer>,
-    mut item_manager: ResMut<ItemManager>
+    item_manager: ResMut<ItemManager>
 ) {
     let item_data = item_manager.get_item_by_id("glock_17").unwrap();
     let pistol = textures.load::<Image>(item_data.icon_path.to_string());
-    let mut test_pistol = ItemBuilder::new(item_data.get_item())
+    let test_pistol = ItemBuilder::new(item_data.get_item())
         .with_sprite(Sprite {
             image: pistol,
             texture_atlas: Some(TextureAtlas {
                 layout: textures.add(item_data.get_atlas_layout()),
                 index: item_data.get_index(),
             }),
-            custom_size: Some(Vec2::new(50.0, 50.0)),
+            custom_size: Some(Vec2::new(30.0, 30.0)),
             ..default()
         })
         .spawn(&mut commands);

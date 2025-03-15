@@ -1,4 +1,4 @@
-use bevy::{asset::{AssetServer, Handle}, core::Name, math::{UVec2, Vec2}, prelude::{Commands, Image, InheritedVisibility, Res, Transform, ViewVisibility, Visibility}, render::view::RenderLayers, sprite::{Sprite, TextureAtlas, TextureAtlasLayout}, utils::default};
+use bevy::{asset::{AssetServer, Handle}, math::{UVec2, Vec2}, prelude::{Commands, Image, Res, Transform}, sprite::{Sprite, TextureAtlas, TextureAtlasLayout}, utils::default};
 
 pub fn spawn_map(
     mut commands: Commands,
