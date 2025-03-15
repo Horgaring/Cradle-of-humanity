@@ -11,7 +11,7 @@ use crate::common::slot::{ItemSlot, Slot};
 use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, common::events::*};
 
 #[derive(Resource)]
-pub struct Interaction {
+pub struct InventoryState {
     //entity: Entity,
     pub active_entity: Option<Entity>,
     pub old_slot: Option<Entity>,
@@ -20,9 +20,9 @@ pub struct Interaction {
     canvas: Entity,
 }
 
-impl Interaction {
+impl InventoryState {
     pub fn new(canvas: Entity) -> Self {
-        Interaction {
+        InventoryState {
             active_entity: None,
             old_slot: None,
             old_rotate: None,
@@ -30,7 +30,7 @@ impl Interaction {
             canvas,
         }
     }
-    pub fn is_active(interaction: Res<Interaction>) -> bool {
+    pub fn is_active(interaction: Res<InventoryState>) -> bool {
         interaction.active_entity.is_some()
     }
 }
@@ -40,7 +40,7 @@ impl Interaction {
 pub fn grab_entity(
     windows: Query<&Window>,
     buttons: Res<ButtonInput<MouseButton>>,
-    mut interaction: ResMut<Interaction>,
+    mut interaction: ResMut<InventoryState>,
     mut query: Query<
         (
             Entity,
@@ -92,7 +92,7 @@ pub fn grab_entity(
 }
 
 pub(crate) fn move_entity(
-    interaction: ResMut<Interaction>,
+    interaction: ResMut<InventoryState>,
     windows: Query<&Window>,
     mut query: Query<&mut Node,(With<Item>,With<ItemSlot>)>,
 ){
@@ -168,7 +168,7 @@ pub(super) fn place_entity_to_inventory(
     mut entity_query: Query<(&mut Item, &mut Node, &ImageNode), With<ItemSlot>>,
     mut entity_query_with_marker: Query<&mut ItemLink>,
     mut inv_query: Query<&mut InventoryContainer>,
-    mut interaction: ResMut<Interaction>,
+    mut interaction: ResMut<InventoryState>,
     environment_inv: Query<Entity, With<EnvironmentContainerMarker>>,
     player_query: Query<&Transform, With<Player>>,
     mut remove_from_inv_event: EventWriter<RemoveEntityFromInvEvent>,
@@ -337,7 +337,7 @@ pub fn drop_entity(
         Without<Slot>,
     >,
     mut cells_query: Query<(&mut Slot, &mut GlobalTransform)>,
-    interaction: ResMut<Interaction>,
+    interaction: ResMut<InventoryState>,
     mut drop_entity: EventWriter<PlaceItemToCellEvent>
 ) {
     let (mut color, transform, entity) =
@@ -382,7 +382,7 @@ pub(super) fn rotate(
             &mut Item,
         ),  
     >,
-    interaction: ResMut<Interaction>,
+    interaction: ResMut<InventoryState>,
     input : Res<ButtonInput<KeyCode>>,
     keyboard_config: Res<KeyBoardConfig>,
 ) {

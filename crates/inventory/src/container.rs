@@ -27,7 +27,7 @@ impl Plugin for InventiryPlugin {
                     .run_if(Player::is_inv_open)
                     .after(grab_entity),
                 drop_entity
-                    .run_if(crate::handles::Interaction::is_active)
+                    .run_if(crate::handles::InventoryState::is_active)
                     .run_if(input_just_released(MouseButton::Left)),
                 rotate
                     .run_if(Player::is_inv_open),
@@ -127,7 +127,7 @@ fn init_inventory_ui(
     commands.entity(ui).add_children(&[environment_side_id, child2, player_inv_node]);
     
     // Finally insert the resource
-    commands.insert_resource(crate::handles::Interaction::new(ui)); 
+    commands.insert_resource(crate::handles::InventoryState::new(ui)); 
 
     let mut player_inv = InventoryContainer::new(10, 5);
     let player_inv_id = commands.spawn((
