@@ -1,18 +1,12 @@
 use bevy::{
-    app::{ Plugin, Startup, Update },
-    color::Color,
-    ecs::{
+    app::{ Plugin, Startup, Update }, color::Color, ecs::{
         component::Component, entity::Entity, query::{ QueryState, With }, system::*, world::World
-    },
-    hierarchy::{ BuildChildren, ChildBuild },
-    input::{ keyboard::KeyCode, ButtonInput },
-    render::view::Visibility,
-    time::Time,
-    ui::*,
-    utils::{ default, info },
+    }, hierarchy::{ BuildChildren, ChildBuild }, input::{ keyboard::KeyCode, ButtonInput }, render::view::Visibility, time::Time, ui::{widget::{ImageNode, NodeImageMode}, *}, utils::default
 };
 use bevy_widgets::widgets::progressbar::horizontal_bar::*;
 use coh_common::{ action::*, HexColor };
+use coh_config::KeyBoardConfig;
+use coh_inventory::{common::slot::BindingSlot, container::CELL_SIZE};
 
 pub struct UIPlugin;
 
@@ -27,7 +21,10 @@ impl Plugin for UIPlugin {
 #[derive(Component)]
 struct ProgressBarMarker;
 
-fn setup(mut commands: Commands) {
+fn setup(
+    mut commands: Commands,
+    keyboard_config: Res<KeyBoardConfig>
+) {
     commands
         .spawn(Node {
             position_type: PositionType::Absolute,
@@ -46,20 +43,41 @@ fn setup(mut commands: Commands) {
                 ..default()
             });
             spawn_progress_bar(&mut slot_container);
-            spawn_slots(&mut slot_container);
+            spawn_slots(&mut slot_container,keyboard_config);
         });
 }
 
-fn spawn_slots(slot_container: &mut EntityCommands<'_>) {
+fn spawn_slots(
+    slot_container: &mut EntityCommands<'_>,
+    key_config: Res<KeyBoardConfig>
+) {
     slot_container.with_children(|parent| {
         parent.spawn((
             Node {
-                width: Val::Px(400.0),
-                height: Val::Px(50.0),
                 ..default()
             },
-            BackgroundColor(Color::hex("#ff0000").unwrap()),
-        ));
+        )).with_children(|parent|{
+            for i in 0..9 {
+                parent.spawn((
+                    Node {
+                        border: UiRect::new(Val::Px(1.0), Val::Px(1.0), Val::Px(1.0), Val::Px(1.0)),
+                        width: Val::Px(CELL_SIZE),
+                        height: Val::Px(CELL_SIZE),
+                        
+                        ..default()
+                    }, 
+                    ImageNode{
+                        image_mode: NodeImageMode::Stretch,
+                        ..default()
+                    }, 
+                    BindingSlot{
+                        item_slot: None,
+                        key: key_config.bind_slots.0[i]
+                    },   
+                    BorderColor(Color::hex("808080").unwrap()),
+                ));
+            }
+        });
     });
 }
 
@@ -128,7 +146,6 @@ fn update_progress(
             *vis = Visibility::Hidden;
             let (_, mut action_queue) = params.get_mut(world);
             let mut action = action_queue.pop().unwrap();
-            info(action_queue.len());
             action.execute(world);
         }
     }

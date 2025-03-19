@@ -37,9 +37,10 @@ fn main() {
         .insert_resource(Gravity::ZERO)
         .add_systems(Startup, setup);
 
-    if !fs::exists(KEYBOARD_CONFIG_PATH).unwrap_or(false) {
+    if fs::exists(KEYBOARD_CONFIG_PATH).is_err() {
         warn!("Keyboard config file not found at: {}", KEYBOARD_CONFIG_PATH);
         app.insert_resource(KeyBoardConfig::generate_default(KEYBOARD_CONFIG_PATH));
+        info!("Keyboard config generated");
     } else {
         info!("Keyboard config file found at: {}", KEYBOARD_CONFIG_PATH);
         match KeyBoardConfig::load_from_file(KEYBOARD_CONFIG_PATH) {
@@ -49,6 +50,8 @@ fn main() {
             Err(err) => {
                 error!("Failed to load keyboard config: {}", err);
                 app.insert_resource(KeyBoardConfig::generate_default(KEYBOARD_CONFIG_PATH));
+                info!("Keyboard config generated");
+
             }
         }
     }

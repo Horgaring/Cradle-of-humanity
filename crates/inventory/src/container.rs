@@ -1,7 +1,8 @@
 use bevy::{ 
     app::{App, Plugin, Startup}, color::Color, input::common_conditions::input_just_released, prelude::*, utils::default};
+use coh_common::HexColor;
 use coh_config::KeyBoardConfig;
-use crate::common::slot::Slot;
+use crate::common::{resources::{InventoryState, PlayerState}, slot::{activate_bind_slot, bind_entity, update_ico, Slot}};
 use coh_player::Player;
 use crate::{common::events::*, handles::*};
 
@@ -14,6 +15,7 @@ pub struct InventiryPlugin;
 impl Plugin for InventiryPlugin {
     fn build(&self, app: &mut App) {
         app
+            .insert_resource(PlayerState::default())
             .add_systems(Startup, init_inventory_ui)
             .add_event::<PlaceItemToCellEvent>()
             .add_event::<AddEntityToInvEvent>()
@@ -27,7 +29,7 @@ impl Plugin for InventiryPlugin {
                     .run_if(Player::is_inv_open)
                     .after(grab_entity),
                 drop_entity
-                    .run_if(crate::handles::InventoryState::is_active)
+                    .run_if(InventoryState::is_active)
                     .run_if(input_just_released(MouseButton::Left)),
                 rotate
                     .run_if(Player::is_inv_open),
@@ -36,7 +38,13 @@ impl Plugin for InventiryPlugin {
                 place_entity_to_inventory,
                 collision_start,
                 collision_end,
-                remove_from_inventory
+                remove_from_inventory,
+                bind_entity
+                    .run_if(InventoryState::is_active)
+                    .run_if(input_just_released(MouseButton::Left))
+                    .before(drop_entity),
+                update_ico,
+                activate_bind_slot
             ));
             //.init_schedule(PrepareUpdate);
     }
@@ -127,7 +135,7 @@ fn init_inventory_ui(
     commands.entity(ui).add_children(&[environment_side_id, child2, player_inv_node]);
     
     // Finally insert the resource
-    commands.insert_resource(crate::handles::InventoryState::new(ui)); 
+    commands.insert_resource(InventoryState::new(ui)); 
 
     let mut player_inv = InventoryContainer::new(10, 5);
     let player_inv_id = commands.spawn((
@@ -164,8 +172,8 @@ fn create_grid(
                         height: Val::Px(CELL_SIZE),
                         ..default()
                     },                    
-                    BackgroundColor(Color::linear_rgba(0.0, 0.0, 0.0, 0.5).into()),
-                    BorderColor(Color::linear_rgba(0.2, 0.2, 0.2, 1.0).into()),
+                    BackgroundColor(Color::hex("00000080").unwrap()),
+                    BorderColor(Color::hex("808080").unwrap()),
                 )); 
                 let cell = Slot { id: entity_commands.id(), x, y, item: None, is_free: true ,inventory: inventory.0};
                 

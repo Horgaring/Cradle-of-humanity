@@ -7,3 +7,4 @@ edition = "2021"
 bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
 serde = "1.0.217"
 serde_json = "1.0.135"
+anyhow = "1.0.95"

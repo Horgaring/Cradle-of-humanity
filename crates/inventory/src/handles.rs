@@ -6,34 +6,9 @@ use coh_config::KeyBoardConfig;
 use coh_item::{ bundles::ItemBuilder, manager::ItemManager, models::entity::*};
 use coh_player::Player;
 
-use crate::common::slot::{ItemSlot, Slot};
+use crate::common::{resources::InventoryState, slot::{ItemSlot, Slot}};
 
 use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, common::events::*};
-
-#[derive(Resource)]
-pub struct InventoryState {
-    //entity: Entity,
-    pub active_entity: Option<Entity>,
-    pub old_slot: Option<Entity>,
-    pub old_rotate: Option<Rotate>,
-    pub offset: Vec2,
-    canvas: Entity,
-}
-
-impl InventoryState {
-    pub fn new(canvas: Entity) -> Self {
-        InventoryState {
-            active_entity: None,
-            old_slot: None,
-            old_rotate: None,
-            offset: Vec2::new(0., 0.),
-            canvas,
-        }
-    }
-    pub fn is_active(interaction: Res<InventoryState>) -> bool {
-        interaction.active_entity.is_some()
-    }
-}
 
 #[allow(clippy::too_many_arguments)]
 #[allow(clippy::type_complexity)]
@@ -71,7 +46,7 @@ pub fn grab_entity(
                 interaction.active_entity = Some(entity);
                 interaction.old_slot = Some(parent.get());     
                 interaction.old_rotate = Some(item.icon_info.rotation);           
-                commands.entity(interaction.canvas).add_child(entity);
+                commands.entity(interaction.get_canvas()).add_child(entity);
                 interaction.offset = Vec2::new(cursor_position.x - x_min, cursor_position.y - y_min);
 
                 let parent_slot = slot_query.get_mut(interaction.old_slot.unwrap()).unwrap();

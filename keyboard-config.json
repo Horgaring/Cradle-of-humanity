@@ -5,5 +5,16 @@
   "right": "KeyD",
   "jump": "Space",
   "open_inventory": "KeyI",
-  "rotate_icon": "KeyR"
+  "rotate_icon": "KeyR",
+  "bind_slots": {
+    "bind_0": "Digit1",
+    "bind_1": "Digit2",
+    "bind_2": "Digit3",
+    "bind_3": "Digit4",
+    "bind_4": "Digit5",
+    "bind_5": "Digit6",
+    "bind_6": "Digit7",
+    "bind_7": "Digit8",
+    "bind_8": "Digit9"
+  }
 }

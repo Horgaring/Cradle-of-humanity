@@ -7,3 +7,5 @@ edition = "2024"
 bevy_widgets = { git = "https://github.com/Horgaring/bevy_widgets" ,tag = "v0.15.0"}
 bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
 coh_common = { path = "../common" }
+coh_inventory = { path = "../inventory" }
+coh_config = { path = "../config" }
