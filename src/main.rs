@@ -1,6 +1,6 @@
-use bevy::{ prelude::*, window::WindowResolution };
+use bevy::{ diagnostic::{FrameTimeDiagnosticsPlugin, LogDiagnosticsPlugin}, prelude::*, window::WindowResolution };
 use coh_ui::UIPlugin;
-use map::{ noise::PerlinNoise, resources::GameMap, spawn::spawn_map };
+use map::{ map_metadata::MapMetadata, noise::PerlinNoise, MapPlugin };
 use std::fs;
 
 use avian2d::{ prelude::{ Gravity, PhysicsDebugPlugin }, PhysicsPlugins };
@@ -32,6 +32,7 @@ fn main() {
         PhysicsDebugPlugin::default(),
         PlayerPlugin,
         UIPlugin,
+        MapPlugin
     ))
         .insert_resource(ItemManager::load_items("./data/items").unwrap())
         .insert_resource(Gravity::ZERO)
@@ -78,8 +79,4 @@ fn setup(
         .spawn(&mut commands);
 
     ItemManager::insert_item_into_entity(item_data, commands.entity(test_pistol));
-
-    let mut game_map = GameMap::new((112, 112));
-    game_map.generate_map(&PerlinNoise::new(256), 3.0);
-    spawn_map(commands, textures.load("../assets/Grass-Spritesheet(1).png"), &game_map, textures);
 }

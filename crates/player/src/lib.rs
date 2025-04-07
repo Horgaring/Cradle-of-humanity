@@ -117,7 +117,7 @@ fn setup_player(
     commands
         .spawn((
             Player {
-                speed: 200.0,
+                speed: 20.0,
                 hp: 100,
                 stamina: 100.0,
                 stamina_regen: 10.0,
@@ -155,25 +155,26 @@ fn player_movement(
     keyboard_config: Res<KeyBoardConfig>,
     mut query: Query<(&mut Sprite, &mut LinearVelocity, &Player)>,
 ) {
+    if query.is_empty() { return; }
     let (mut sprite, mut velocity, player) = query.single_mut();
     let index = &mut sprite.texture_atlas.as_mut().unwrap().index;
     let mut movement = Vec2::ZERO;
 
     if input.pressed(keyboard_config.forward) {
-        movement.y += 1.0;
+        movement.y += 1.0 * player.speed;
         *index = 2;
     }
     if input.pressed(keyboard_config.backward) {
-        movement.y -= 1.0;
+        movement.y -= 1.0 * player.speed;
         *index = 0;
     }  
     if input.pressed(keyboard_config.left) {
-        movement.x -= 1.0;
+        movement.x -= 1.0 * player.speed;
         *index = 1;
         sprite.flip_x = true;
     }
     if input.pressed(keyboard_config.right) {
-        movement.x += 1.0;
+        movement.x += 1.0 * player.speed;
         *(&mut sprite.texture_atlas.as_mut().unwrap().index) = 1;
         sprite.flip_x = false;
     }

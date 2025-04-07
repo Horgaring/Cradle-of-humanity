@@ -1,6 +1,8 @@
+use bevy::ecs::system::Resource;
 use rand::Rng;
 use image::{ImageBuffer, Rgb};
 
+#[derive(Resource)]
 pub struct PerlinNoise {
     pub vectors: Vec<Vec<u16>>,
     pub octaves: u32,
