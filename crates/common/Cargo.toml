@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
+bevy = { workspace = true}

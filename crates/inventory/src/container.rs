@@ -2,7 +2,7 @@ use bevy::{
     app::{App, Plugin, Startup}, color::Color, input::common_conditions::input_just_released, prelude::*, utils::default};
 use coh_common::HexColor;
 use coh_config::KeyBoardConfig;
-use crate::common::{resources::{InventoryState, PlayerState}, slot::{activate_bind_slot, bind_entity, update_ico, Slot}};
+use crate::common::{resources::InventoryState, slot::{activate_bind_slot, bind_entity, update_ico, Slot}};
 use coh_player::Player;
 use crate::{common::events::*, handles::*};
 
@@ -15,7 +15,6 @@ pub struct InventiryPlugin;
 impl Plugin for InventiryPlugin {
     fn build(&self, app: &mut App) {
         app
-            .insert_resource(PlayerState::default())
             .add_systems(Startup, init_inventory_ui)
             .add_event::<PlaceItemToCellEvent>()
             .add_event::<AddEntityToInvEvent>()

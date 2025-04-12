@@ -25,6 +25,7 @@ impl ActionQueue {
         self.actions.pop_front()
     }
 
+    #[allow(clippy::borrowed_box)]
     pub fn front(&self) -> Option<&Box<dyn Action>> {
         self.actions.front()
     }
@@ -33,7 +34,18 @@ impl ActionQueue {
         Self{actions: VecDeque::new()}
     }
     
+    /// Return the number of actions in the queue
     pub fn len(&self) -> usize{
         self.actions.len()
+    }
+
+    pub fn is_empty(&self) -> bool{
+        self.actions.is_empty()
+    }
+}
+
+impl Default for ActionQueue {
+    fn default() -> Self {
+        Self::new()
     }
 }

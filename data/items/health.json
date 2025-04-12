@@ -1,0 +1,16 @@
+[
+    {
+        "id": "bandage",
+        "name": "Bandage",
+        "description": "this is a glock",
+        "icon_path": "./things.png",
+        "icon_x": 2,
+        "icon_y": 1,
+        "sprite_info": {
+            "size": [32, 16],
+            "x": 1,
+            "y": 1
+        },
+        "components": []
+    }
+]

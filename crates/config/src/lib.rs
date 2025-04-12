@@ -48,11 +48,13 @@ impl<'de> Deserialize<'de> for BindSlots {
                 formatter.write_str("a map with bind_0 to bind_9 keys")
             }
 
+            #[allow(clippy::needless_range_loop)]
             fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
             where
                 A: MapAccess<'de>,
             {
                 let mut arr = [KeyCode::KeyA; 9];
+                
                 for i in 0..9 {
                     arr[i] = map.next_value::<KeyCode>()?;
                     map.next_key::<String>()?; // Skip key validation for brevity

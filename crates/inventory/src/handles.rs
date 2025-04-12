@@ -169,14 +169,14 @@ pub(super) fn place_entity_to_inventory(
                 if let Ok(marker) = entity_query_with_marker.get_mut(event.entity) {
                     commands.entity(marker.parent).despawn_recursive();
                     commands.entity(event.entity).remove::<ItemLink>();
-                    ItemManager::insert_item_into_entity(&item_manager.get_item_by_id(&item.id).unwrap(),
+                    ItemManager::insert_item_into_entity(item_manager.get_item_by_id(&item.id).unwrap(),
                         commands.entity(event.entity));
                 }
             }
             else if let Err(_marker) = entity_query_with_marker.get_mut(event.entity) {
                 let _sprite_id = ItemBuilder::new(item.clone())
                     .with_item_bundle(| mut bundle|{
-                        bundle.transform = player_query.single().clone();
+                        bundle.transform = *player_query.single();
                         bundle
                     })
                     .with_sprite(Sprite {
@@ -186,7 +186,7 @@ pub(super) fn place_entity_to_inventory(
                         ..Default::default()
                     })
                     .spawn(&mut commands);
-                ItemManager::insert_item_into_entity(&item_manager.get_item_by_id(&item.id).unwrap(),
+                ItemManager::insert_item_into_entity(item_manager.get_item_by_id(&item.id).unwrap(),
                     commands.entity(_sprite_id));
                 let entity_to_remove = event.entity;
                 remove_from_inv_event.send(RemoveEntityFromInvEvent {
@@ -438,6 +438,7 @@ pub fn collision_end(
     mut item_query: Query<(&mut Item, &mut Sprite), Without<ItemSlot>>,
     mut player_query: Query<&mut Player>,
 ){
+    #[allow(clippy::too_many_arguments)]
     fn handle_collision_end(
         entity: Entity,
         player: Entity,

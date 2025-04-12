@@ -5,5 +5,8 @@ edition = "2021"
 
 [dependencies]
 coh_config = { path = "../config" }
-bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
+coh_common = { path = "../common" }
+coh_item = { path = "../item" }
+bevy = { workspace = true}
 avian2d = "0.2.0"
+anyhow = "1.0.95"

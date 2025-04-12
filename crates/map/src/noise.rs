@@ -9,6 +9,7 @@ pub struct PerlinNoise {
 }
 
 impl PerlinNoise {
+    #[allow(clippy::needless_range_loop)]
     pub fn new(size: usize) -> Self {
         let mut rng = rand::rng();
         let mut vectors: Vec<Vec<u16>> = vec![vec![0; size]; size];
@@ -25,6 +26,7 @@ impl PerlinNoise {
         }
     }
 
+    #[allow(clippy::needless_range_loop)]
     pub fn with_octaves(size: usize, octaves: u32, persistence: f32, lacunarity: f32) -> Self {
         let mut rng = rand::rng();
         let mut vectors: Vec<Vec<u16>> = vec![vec![0; size]; size];
@@ -111,7 +113,7 @@ impl PerlinNoise {
                 }
 
                 // Normalize the result
-                total = total / max_value;
+                total /= max_value;
 
                 let color_val = (total * 255.0) as u8;
                 img.put_pixel(x, y, Rgb([color_val, color_val, color_val]));

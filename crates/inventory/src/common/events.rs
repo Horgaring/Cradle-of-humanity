@@ -49,7 +49,7 @@ impl InventoryAddEvent for AddEntityToInvEvent {
     fn create_bundle(&self) -> impl Bundle {
         let IconInfo { x, y, .. } = self.item.icon_info;
         (
-            ItemSlotBundle::new(x as i32, y as i32, self.texture.clone(), self.texture_atlas.clone(), CELL_SIZE),
+            ItemSlotBundle::new(x, y, self.texture.clone(), self.texture_atlas.clone(), CELL_SIZE),
             self.item.clone(),
 
         )
@@ -66,7 +66,7 @@ impl InventoryAddEvent for AddEntityToEnvInvEvent {
     fn create_bundle(&self) -> impl Bundle {
         let IconInfo { x, y, .. } = self.item.icon_info;
         (
-            ItemSlotBundle::new(x as i32, y as i32, self.texture.clone(), self.texture_atlas.clone(), CELL_SIZE),
+            ItemSlotBundle::new(x, y, self.texture.clone(), self.texture_atlas.clone(), CELL_SIZE),
             self.item.clone(),
             ItemLink{parent: self.parent_item},
         )

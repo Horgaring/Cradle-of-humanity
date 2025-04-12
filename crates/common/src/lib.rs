@@ -1,4 +1,5 @@
 pub mod action;
+pub mod line;
 use bevy::color::{Color, HexColorError, Srgba};
 
 pub trait HexColor{

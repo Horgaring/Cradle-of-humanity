@@ -29,17 +29,3 @@ impl InventoryState {
         self.canvas
     }
 }
-
-#[derive(Resource,Default)]
-pub struct PlayerState{
-    pub(crate) item_in_hands: Option<Entity>
-}
-impl PlayerState{
-    pub fn get_item_in_hands(&self) -> Option<Entity>{
-        self.item_in_hands
-    }
-
-    pub fn has_item_in_hands(&self) -> bool{
-        self.item_in_hands.is_some()
-    }
-}

@@ -8,10 +8,8 @@ use bevy::{
     window::Window,
 };
 use coh_item::models::entity::Item;
-
+use coh_player::resources::PlayerState;
 use crate::{ container::{ ItemLink, CELL_SIZE }, common::resources::InventoryState };
-
-use super::resources::PlayerState;
 
 #[derive(Component, Clone, Copy)]
 pub struct Slot {
@@ -81,12 +79,18 @@ pub fn update_ico(
 pub fn activate_bind_slot(
     cells_query: Query<&BindingSlot>,
     input: Res<ButtonInput<KeyCode>>,
-    mut player_state: ResMut<PlayerState>
+    mut player_state: ResMut<PlayerState>,
+    mut commands: Commands
 ) {
     for bind_slot in cells_query.iter() {
-        if input.just_pressed(bind_slot.key) 
-            && bind_slot.item_slot.is_some() {
-            player_state.item_in_hands = Some(bind_slot.item_slot.unwrap());
+        if input.just_pressed(bind_slot.key) {
+            if bind_slot.item_slot.is_some()
+                && player_state.get_item_in_hands() != bind_slot.item_slot {
+                player_state.set_item_in_hands(Some(bind_slot.item_slot.unwrap()), &mut commands);
+            }
+            else {
+                player_state.set_item_in_hands(None, &mut commands);
+            }
         }
     }
 }

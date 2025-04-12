@@ -1,19 +1,35 @@
+pub mod resources;
+mod cursor;
+mod hand;
 use avian2d::prelude::{Collider, GravityScale, LinearVelocity, RigidBody};
 use bevy::{
     input::mouse::MouseWheel,
     prelude::*,
 };
+use coh_common::line::{Line, LineRenderingPlugin};
 use coh_config::KeyBoardConfig;
+use cursor::{draw_cursor, update_cursor};
+use hand::{aiming, show_item_in_hand, InHandItemSprite};
+use resources::{PlayerDirection, PlayerState};
+
 
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, setup_player)
+        app.add_systems(Startup, (setup_player,draw_cursor))
+            .insert_resource(PlayerState::default())
+            .add_plugins(LineRenderingPlugin)
             .add_systems(Update, (
                 player_movement,
                 zoom_scale,
-                ));
+                show_item_in_hand
+                    .after(player_movement),
+                aiming,
+                update_cursor
+                ))
+            .add_systems(PostUpdate, player_look);
+            
     }
 }
 
@@ -103,7 +119,7 @@ impl Player {
 //     }
 // }
 
-const PLAYER_SPRITE: &str = "../assets/character.png";
+const PLAYER_SPRITE: &str = "./character.png";
 
 fn setup_player(
     mut commands: Commands,
@@ -137,7 +153,7 @@ fn setup_player(
                 flip_x: false,
                 ..default()
             },
-            Transform::from_xyz(0.0, 0.0, 0.0),
+            Transform::from_xyz(0.0, 0.0, 1.0),
             //animation_config,
         ))
         .with_children(|parent| {
@@ -147,51 +163,82 @@ fn setup_player(
                 Transform::from_xyz(0.0, 0.0, 0.0),
                 IsDefaultUiCamera
             ));
+            parent.spawn((
+                Sprite::default(),
+                Transform::from_xyz(0.0, -5.0, 1.1)
+                    .with_scale(Vec3::new(0.5, 0.5, 0.5)),
+                InHandItemSprite,
+            ));
+            parent.spawn((
+                Line {
+                    points: vec![Vec2::new(0., 0.), Vec2::new(0., 0.)],
+                    colors: vec![Color::WHITE.into(), Color::WHITE.into()],
+                    thickness: 0.5,
+                },
+                Visibility::Hidden,
+            ));
         });
+    
 }
 
 fn player_movement(
     input: Res<ButtonInput<KeyCode>>,
     keyboard_config: Res<KeyBoardConfig>,
-    mut query: Query<(&mut Sprite, &mut LinearVelocity, &Player)>,
+    mut query: Query<(&mut LinearVelocity, &Player)>,
+    mut player_state: ResMut<PlayerState>,
 ) {
-    let (mut sprite, mut velocity, player) = query.single_mut();
-    let index = &mut sprite.texture_atlas.as_mut().unwrap().index;
+    let (mut velocity, player) = query.single_mut();
     let mut movement = Vec2::ZERO;
 
     if input.pressed(keyboard_config.forward) {
         movement.y += 1.0;
-        *index = 2;
+        player_state.direction = PlayerDirection::Forward;
     }
     if input.pressed(keyboard_config.backward) {
         movement.y -= 1.0;
-        *index = 0;
+        player_state.direction = PlayerDirection::Backward;
     }  
     if input.pressed(keyboard_config.left) {
         movement.x -= 1.0;
-        *index = 1;
-        sprite.flip_x = true;
+        player_state.direction = PlayerDirection::Left;
     }
     if input.pressed(keyboard_config.right) {
         movement.x += 1.0;
-        *(&mut sprite.texture_atlas.as_mut().unwrap().index) = 1;
-        sprite.flip_x = false;
+        player_state.direction = PlayerDirection::Right;
     }
 
-    // Normalize the movement vectorif movement != Vec2::ZERO {
-    //     movement = movement.normalize();
-    //     anim_config.animation_state = AnimationState::Walk;
-    // } else {
-    //     anim_config.animation_state = AnimationState::Idle;
-    // }ize();
-    //     anim_config.animation_state = AnimationState::Walk;
-    // } else {
-    //     anim_config.animation_state = AnimationState::Idle;
-    // }
-
-    // Set the velocity
     velocity.0 = movement * player.speed;
 }
+
+pub fn player_look(
+    player_state: ResMut<PlayerState>,
+    mut q_player: Query<&mut Sprite, With<Player>>,
+
+){
+    let Ok(mut sprite) = q_player.get_single_mut() else {
+        return;
+    };
+    let index = &mut sprite.texture_atlas.as_mut().unwrap().index;
+
+
+    match player_state.direction {
+        PlayerDirection::Forward => {
+            *index = 2;
+        },
+        PlayerDirection::Backward => {
+            *index = 0;
+        },
+        PlayerDirection::Left => {
+            *index = 1;
+            sprite.flip_x = true;
+        },
+        PlayerDirection::Right => {
+            *index = 1;
+            sprite.flip_x = false;
+        },
+    }
+}
+
 fn zoom_scale(
     mut query_camera: Query<&mut OrthographicProjection, With<Camera>>,
     mut event: EventReader<MouseWheel>,
@@ -206,3 +253,5 @@ fn zoom_scale(
         
     }
 }
+
+

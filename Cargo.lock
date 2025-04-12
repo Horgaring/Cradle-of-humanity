@@ -1812,9 +1812,12 @@ dependencies = [
 name = "coh_player"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "avian2d",
  "bevy",
+ "coh_common",
  "coh_config",
+ "coh_item",
 ]
 
 [[package]]

@@ -81,7 +81,7 @@ fn spawn_slots(
     });
 }
 
-fn spawn_progress_bar<'a>(commands: &mut EntityCommands<'a>) -> Entity {
+fn spawn_progress_bar(commands: &mut EntityCommands<'_>) -> Entity {
     let mut progressbar = ProgressBar::new(100.0);
     progressbar.step = 10.0;
     let mut entity: Entity = Entity::from_raw(0);
