@@ -1,15 +1,23 @@
-use std::{collections::HashMap, fs, io::BufReader};
+use std::{ collections::HashMap, fs, io::BufReader };
 
-use bevy::{math::UVec2, prelude::{Commands, EntityCommands, Resource}, sprite::TextureAtlasLayout};
-use serde::{Deserialize, Serialize};
+use bevy::{
+    asset::AssetServer,
+    ecs::{entity::Entity, system::Res},
+    image::Image,
+    math::{ UVec2, Vec2 },
+    prelude::{ Commands, EntityCommands, Resource },
+    sprite::{ Sprite, TextureAtlas, TextureAtlasLayout },
+    utils::default,
+};
+use serde::{ Deserialize, Serialize };
 use anyhow::Result;
 
-use crate::models::entity::{IconInfo, Item, Rotate};
+use crate::{ bundles::ItemBuilder, models::entity::{ IconInfo, Item, Rotate } };
 
 use super::components::ItemAttribute;
 
 macro_rules! insert_attribute_types {
-    ($entity:ident,$component:ident, [$( $attr_type:ident ),* $(,)?]) => {
+    ($entity:ident, $component:ident, [$($attr_type:ident),* $(,)?]) => {
         $(
             if let ItemAttribute::$attr_type(attr) = $component {
                 $entity.insert(attr.clone());
@@ -42,8 +50,7 @@ impl ItemManager {
         for entry in fs::read_dir(folder_path)? {
             let entry = entry?;
             let path = entry.path();
-            if !path.is_file()
-                || path.extension().unwrap() != "json"{
+            if !path.is_file() || path.extension().unwrap() != "json" {
                 continue;
             }
             let file = fs::File::open(&path)?;
@@ -55,30 +62,21 @@ impl ItemManager {
         }
         Ok(item_manager)
     }
-    
+
     pub fn spawn_item(item_data: &ItemData, mut command: Commands) {
         let mut item = command.spawn(item_data.get_item());
         for component in &item_data.components {
-            insert_attribute_types!(item, component, [
-                Gun,
-                Ammo,
-            ]);
+            insert_attribute_types!(item, component, [Gun, Ammo]);
         }
     }
-    
-    pub fn insert_item_into_entity(item_data: &ItemData, mut command: EntityCommands<'_>) {
 
+    pub fn insert_item_into_entity(item_data: &ItemData, mut command: EntityCommands<'_>) {
         command.insert(item_data.get_item());
         for component in &item_data.components {
-            insert_attribute_types!(command, component, [
-                Gun,
-                Ammo,
-            ]);
+            insert_attribute_types!(command, component, [Gun, Ammo]);
         }
     }
 }
-
-
 
 #[derive(Deserialize)]
 pub struct ItemData {
@@ -92,7 +90,7 @@ pub struct ItemData {
     pub components: Vec<ItemAttribute>,
 }
 
-impl ItemData { 
+impl ItemData {
     pub fn get_item(&self) -> Item {
         Item {
             icon_info: IconInfo { x: self.icon_x, y: self.icon_y, rotation: Rotate::Right },
@@ -107,7 +105,7 @@ impl ItemData {
             self.sprite_info.y,
             self.sprite_info.x,
             None,
-            None,
+            None
         )
     }
     pub fn get_index(&self) -> usize {
@@ -121,14 +119,33 @@ pub struct SpriteInfo {
     pub y: u32,
 }
 
+pub fn spawn_item(item_data: &ItemData, commands: &mut Commands, textures: &Res<AssetServer>) -> Entity {
+    let handle = textures.load::<Image>(item_data.icon_path.to_string());
+    let item_entity = ItemBuilder::new(item_data.get_item())
+        .with_sprite(Sprite {
+            image: handle,
+            texture_atlas: Some(TextureAtlas {
+                layout: textures.add(item_data.get_atlas_layout()),
+                index: item_data.get_index(),
+            }),
+            custom_size: Some(Vec2::new(30.0, 30.0)),
+            ..default()
+        })
+        .spawn(commands);
+
+    ItemManager::insert_item_into_entity(item_data, commands.entity(item_entity));
+
+    item_entity
+}
+
 #[cfg(test)]
 mod tests {
-
     use super::*;
 
     #[test]
     fn load_itemdata() {
-        let json = r#"
+        let json =
+            r#"
         [
             {
         "id": "glock_17",
@@ -166,6 +183,5 @@ mod tests {
             _ => panic!("Expected Gun"),
         };
         assert_eq!(gun.ammo_id, "9mm");
-        
     }
 }

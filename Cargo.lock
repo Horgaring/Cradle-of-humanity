@@ -1804,6 +1804,7 @@ dependencies = [
  "anyhow",
  "avian2d",
  "bevy",
+ "coh_common",
  "serde",
  "serde_json",
 ]

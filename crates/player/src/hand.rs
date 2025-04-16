@@ -1,11 +1,6 @@
 use std::f32::consts::PI;
 use bevy::{
-    ecs::{
-        component::Component,
-        entity::Entity,
-        query::{ With, Without },
-        system::{ Query, ResMut },
-    },
+    ecs::{ entity::Entity, query::{ With, Without }, system::{ Query, ResMut } },
     math::{ ops::atan2, Quat, Vec2, Vec3Swizzles },
     render::{ camera::Camera, texture::TRANSPARENT_IMAGE_HANDLE, view::Visibility },
     sprite::Sprite,
@@ -13,7 +8,7 @@ use bevy::{
     ui::{ widget::ImageNode, IsDefaultUiCamera },
     window::{ PrimaryWindow, Window },
 };
-use coh_common::line::Line;
+use coh_common::{ line::Line, InHandItem, InHandItemSprite };
 use coh_item::components::Gun;
 use crate::{ cursor::CrosshairMarker, resources::{ PlayerDirection, PlayerState } };
 
@@ -22,7 +17,7 @@ pub(crate) fn show_item_in_hand(
     mut q_item_in_hand: Query<(&mut Sprite, &mut Transform), With<InHandItemSprite>>,
     item_query: Query<&ImageNode>,
     mut q_windows: Query<&mut Window, With<PrimaryWindow>>,
-    q_camera: Query<(&Camera, &GlobalTransform), With<IsDefaultUiCamera>>,
+    q_camera: Query<(&Camera, &GlobalTransform), With<IsDefaultUiCamera>>
 ) {
     let (camera, camera_transform) = q_camera.single();
     let window = q_windows.single_mut();
@@ -55,7 +50,7 @@ pub(crate) fn aiming(
     q_line: Query<(&mut Line, &mut Visibility), Without<CrosshairMarker>>,
     mut q_windows: Query<&mut Window, With<PrimaryWindow>>,
     mut crosshair: Query<&mut Visibility, With<CrosshairMarker>>,
-    mut q_item_in_hand: Query<&mut Transform, With<InHandItemSprite>>,
+    mut q_item_in_hand: Query<&mut Transform, With<InHandItemSprite>>
 ) {
     let (camera, camera_transform) = q_camera.single();
     let mut window = q_windows.single_mut();
@@ -66,7 +61,7 @@ pub(crate) fn aiming(
         return;
     };
 
-    if player_state.has_item_in_hands()
+    if player_state.has_item_in_hands() 
         && !q_gun.is_empty() {
         let cursor = window.cursor_position().unwrap_or_default();
         let cursor_world = camera.viewport_to_world_2d(camera_transform, cursor).unwrap();
@@ -119,9 +114,3 @@ fn hidden_line(mut q_line: Query<(&mut Line, &mut Visibility), Without<Crosshair
     let mut line = q_line.single_mut();
     *line.1 = Visibility::Hidden;
 }
-
-#[derive(Component)]
-pub struct InHandItemSprite;
-
-#[derive(Component)]
-pub struct InHandItem;

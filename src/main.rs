@@ -6,7 +6,7 @@ use std::fs;
 use avian2d::{ prelude::{ Gravity, PhysicsDebugPlugin }, PhysicsPlugins };
 use coh_config::KeyBoardConfig;
 use coh_inventory::container::InventiryPlugin;
-use coh_item::{ bundles::ItemBuilder, manager::{ItemData, ItemManager} };
+use coh_item::{manager::{spawn_item, ItemManager}, ItemPlugin};
 use coh_player::PlayerPlugin;
 
 const KEYBOARD_CONFIG_PATH: &str = "./keyboard-config.json";
@@ -32,8 +32,8 @@ fn main() {
         PhysicsDebugPlugin::default(),
         PlayerPlugin,
         UIPlugin,
+        ItemPlugin
     ))
-        .insert_resource(ItemManager::load_items("./data/items").unwrap())
         .insert_resource(Gravity::ZERO)
         .add_systems(Startup, setup);
 
@@ -72,21 +72,4 @@ fn setup(
     let mut game_map = GameMap::new((112, 112));
     game_map.generate_map(&PerlinNoise::new(256), 3.0);
     spawn_map(commands, textures.load("../assets/Grass-Spritesheet(1).png"), &game_map, textures);
-}
-
-fn spawn_item(item_data: &ItemData, mut commands: &mut Commands, textures: &Res<AssetServer>,) {
-    let pistol = textures.load::<Image>(item_data.icon_path.to_string());
-    let test_pistol = ItemBuilder::new(item_data.get_item())
-        .with_sprite(Sprite {
-            image: pistol,
-            texture_atlas: Some(TextureAtlas {
-                layout: textures.add(item_data.get_atlas_layout()),
-                index: item_data.get_index(),
-            }),
-            custom_size: Some(Vec2::new(30.0, 30.0)),
-            ..default()
-        })
-        .spawn(&mut commands);
-
-    ItemManager::insert_item_into_entity(item_data, commands.entity(test_pistol));
 }

@@ -6,10 +6,10 @@ use bevy::{
     input::mouse::MouseWheel,
     prelude::*,
 };
-use coh_common::line::{Line, LineRenderingPlugin};
+use coh_common::{line::{Line, LineRenderingPlugin}, InHandItemSprite};
 use coh_config::KeyBoardConfig;
 use cursor::{draw_cursor, update_cursor};
-use hand::{aiming, show_item_in_hand, InHandItemSprite};
+use hand::{aiming, show_item_in_hand};
 use resources::{PlayerDirection, PlayerState};
 
 
@@ -26,7 +26,7 @@ impl Plugin for PlayerPlugin {
                 show_item_in_hand
                     .after(player_movement),
                 aiming,
-                update_cursor
+                update_cursor,
                 ))
             .add_systems(PostUpdate, player_look);
             

@@ -1,5 +1,5 @@
 use bevy::ecs::{entity::Entity, system::{Commands, Resource}};
-use crate::hand::InHandItem;
+use coh_common::InHandItem;
 
 #[derive(Resource,Default)]
 pub struct PlayerState{
