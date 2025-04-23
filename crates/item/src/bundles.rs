@@ -24,6 +24,10 @@ impl ItemBuilder{
         self.sensor_bundle = extend(self.sensor_bundle.take().unwrap()).into();
         self
     }
+    pub fn with_transform(&mut self, transform: Transform) -> &mut Self {
+        self.item_bundle.as_mut().unwrap().transform = transform;
+        self
+    }
     pub fn with_sprite(&mut self, sprite: Sprite) -> &mut Self {
         self.item_bundle.as_mut().unwrap().sprite = sprite;
         self

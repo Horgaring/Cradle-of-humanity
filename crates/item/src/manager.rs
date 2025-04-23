@@ -1,13 +1,7 @@
 use std::{ collections::HashMap, fs, io::BufReader };
 
 use bevy::{
-    asset::AssetServer,
-    ecs::{entity::Entity, system::Res},
-    image::Image,
-    math::{ UVec2, Vec2 },
-    prelude::{ Commands, EntityCommands, Resource },
-    sprite::{ Sprite, TextureAtlas, TextureAtlasLayout },
-    utils::default,
+    asset::AssetServer, ecs::{entity::Entity, system::Res}, image::Image, math::{ UVec2, Vec2 }, prelude::{ Commands, EntityCommands, Resource }, sprite::{ Sprite, TextureAtlas, TextureAtlasLayout }, transform::components::Transform, utils::default
 };
 use serde::{ Deserialize, Serialize };
 use anyhow::Result;
@@ -119,7 +113,7 @@ pub struct SpriteInfo {
     pub y: u32,
 }
 
-pub fn spawn_item(item_data: &ItemData, commands: &mut Commands, textures: &Res<AssetServer>) -> Entity {
+pub fn spawn_item(item_data: &ItemData, commands: &mut Commands, textures: &Res<AssetServer>, transform: Transform) -> Entity {
     let handle = textures.load::<Image>(item_data.icon_path.to_string());
     let item_entity = ItemBuilder::new(item_data.get_item())
         .with_sprite(Sprite {
@@ -131,6 +125,7 @@ pub fn spawn_item(item_data: &ItemData, commands: &mut Commands, textures: &Res<
             custom_size: Some(Vec2::new(30.0, 30.0)),
             ..default()
         })
+        .with_transform(transform)
         .spawn(commands);
 
     ItemManager::insert_item_into_entity(item_data, commands.entity(item_entity));

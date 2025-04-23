@@ -6,7 +6,7 @@ use std::fs;
 use avian2d::{ prelude::{ Gravity, PhysicsDebugPlugin }, PhysicsPlugins };
 use coh_config::KeyBoardConfig;
 use coh_inventory::container::InventiryPlugin;
-use coh_item::{manager::{spawn_item, ItemManager}, ItemPlugin};
+use coh_item::{debug::ItemDebugPlugin, ItemPlugin};
 use coh_player::PlayerPlugin;
 
 const KEYBOARD_CONFIG_PATH: &str = "./keyboard-config.json";
@@ -32,7 +32,8 @@ fn main() {
         PhysicsDebugPlugin::default(),
         PlayerPlugin,
         UIPlugin,
-        ItemPlugin
+        ItemPlugin,
+        ItemDebugPlugin
     ))
         .insert_resource(Gravity::ZERO)
         .add_systems(Startup, setup);
@@ -59,16 +60,9 @@ fn main() {
 }
 
 fn setup(
-    mut commands: Commands,
+    commands: Commands,
     textures: Res<AssetServer>,
-    item_manager: ResMut<ItemManager>
 ) {
-    let item_data = item_manager.get_item_by_id("glock_17").unwrap();
-    spawn_item(item_data,&mut commands, &textures);
-    
-    let item_data = item_manager.get_item_by_id("bandage").unwrap();
-    spawn_item(item_data,&mut commands, &textures);
-
     let mut game_map = GameMap::new((112, 112));
     game_map.generate_map(&PerlinNoise::new(256), 3.0);
     spawn_map(commands, textures.load("../assets/Grass-Spritesheet(1).png"), &game_map, textures);

@@ -7,6 +7,7 @@ pub mod models;
 pub mod manager;
 pub mod components;
 pub mod tools;
+pub mod debug;
 
 pub struct ItemPlugin;
 

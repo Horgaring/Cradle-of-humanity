@@ -9,4 +9,3 @@ coh_common = { path = "../common" }
 coh_item = { path = "../item" }
 bevy = { workspace = true}
 avian2d = "0.2.0"
-anyhow = "1.0.95"

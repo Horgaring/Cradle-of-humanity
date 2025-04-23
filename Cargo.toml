@@ -4,22 +4,20 @@ version = "0.1.0"
 edition = "2021"
 include = ["data"]
 
+
 [workspace.dependencies]
 bevy = { version = "0.15.0", features = ["serialize", "dynamic_linking"] }
 
 [dependencies]
-anyhow = "1.0.95"
 bevy = { workspace = true }
-serde = "1.0.217"
 avian2d = "0.2.0"
 map = { path = "crates/map" }
-bevy-inspector-egui = "0.28.1"
 coh_inventory = { path = "crates/inventory" }
 coh_player = { path = "crates/player" }
 coh_item = { path = "crates/item" }
 coh_config = { path = "crates/config" }
 coh_ui = { path = "crates/ui" }
-coh_common = { path = "crates/common" }
+
 
 # Enable a small amount of optimization in the dev profile.
 [profile.dev]
@@ -28,3 +26,4 @@ opt-level = 3
 # Enable a large amount of optimization in the dev profile for dependencies.
 [profile.dev.package."*"]
 opt-level = 3
+
