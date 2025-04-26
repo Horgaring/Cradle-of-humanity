@@ -1,5 +1,5 @@
 use bevy::{color, prelude::*};
-use avian2d::prelude::{AngularDamping, AngularVelocity, Collider, LinearDamping, LinearVelocity, RigidBody, Sensor};
+use avian2d::prelude::{Collider, Sensor};
 
 use crate::models::entity::Item;
 
@@ -48,12 +48,12 @@ impl ItemBuilder{
 #[derive(Bundle)]
 pub struct ItemBundle {
     pub sprite: Sprite,
-    pub rigid_body: RigidBody,
-    pub linear_velocity: LinearVelocity,
-    pub angular_velocity: AngularVelocity,
-    pub linear_damping: LinearDamping,
-    pub angular_damping: AngularDamping,
-    pub collider: Collider,
+    // pub rigid_body: RigidBody,
+    // pub linear_velocity: LinearVelocity,
+    // pub angular_velocity: AngularVelocity,
+    // pub linear_damping: LinearDamping,
+    // pub angular_damping: AngularDamping,
+    // pub collider: Collider,
     pub transform: Transform,
     pub global_transform: GlobalTransform,
     pub visibility: Visibility,
@@ -66,12 +66,12 @@ impl Default for ItemBundle {
     fn default() -> Self {
         Self {
             sprite: Sprite::default(),
-            rigid_body: RigidBody::Dynamic,
-            linear_velocity: LinearVelocity::ZERO,
-            angular_velocity: AngularVelocity::ZERO,
-            linear_damping: LinearDamping(1.0),
-            angular_damping: AngularDamping(1.0),
-            collider: Collider::capsule(10.0, 10.0),
+            // rigid_body: RigidBody::Dynamic,
+            // linear_velocity: LinearVelocity::ZERO,
+            // angular_velocity: AngularVelocity::ZERO,
+            // linear_damping: LinearDamping(1.0),
+            // angular_damping: AngularDamping(1.0),
+            // collider: Collider::capsule(10.0, 10.0),
             transform: Transform::default(),
             global_transform: GlobalTransform::default(),
             visibility: Visibility::default(),

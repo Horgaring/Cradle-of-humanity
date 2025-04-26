@@ -32,7 +32,7 @@ impl IconInfo {
         }
     }
 
-    pub fn rotation_angle(&self) -> f32 {
+    pub fn angle(&self) -> f32 {
         match self.rotation {
             Rotate::Right => 0.,
             Rotate::Left => std::f32::consts::PI,

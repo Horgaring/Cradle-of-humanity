@@ -11,7 +11,7 @@ pub struct PlaceItemToCellEvent {
 }
 #[derive(Event)]
 pub struct RemoveEntityFromInvEvent {
-    pub check:  Box<dyn Fn(Entity) -> bool + Send + Sync>,
+    pub entity_id: Entity,
     pub inventory: Entity,
 }
 /// Event to add an entity to the inventory

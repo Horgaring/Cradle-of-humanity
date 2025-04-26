@@ -1,13 +1,10 @@
 
 use avian2d::prelude::{CollisionEnded, CollisionStarted};
-use bevy::prelude::*;
-
+use bevy::{prelude::*, render::primitives::Aabb};
 use coh_config::KeyBoardConfig;
-use coh_item::{ bundles::ItemBuilder, manager::ItemManager, models::entity::*};
+use coh_item::{ bundles::{ItemBundle, SensorBundle}, models::entity::*};
 use coh_player::Player;
-
-use crate::common::{resources::InventoryState, slot::{ItemSlot, Slot}};
-
+use crate::common::{bundles::ItemSlotBundle, resources::InventoryState, slot::{ItemSlot, Slot}};
 use super::{container::{EnvironmentContainerMarker, InventoryContainer, ItemLink, CELL_SIZE}, common::events::*};
 
 #[allow(clippy::too_many_arguments)]
@@ -67,14 +64,18 @@ pub fn grab_entity(
 }
 
 pub(crate) fn move_entity(
-    interaction: ResMut<InventoryState>,
+    mut interaction: ResMut<InventoryState>,
     windows: Query<&Window>,
     mut query: Query<&mut Node,(With<Item>,With<ItemSlot>)>,
 ){
     if interaction.active_entity.is_some() {
         if let Some(cursor_position) = windows.single().cursor_position() {
             let (x, y) = (cursor_position.x, cursor_position.y);
-            let mut node = query.get_mut(interaction.active_entity.unwrap()).unwrap();
+            let Ok(mut node) = query.get_mut(interaction.active_entity.unwrap()) else {
+                interaction.active_entity = None;
+                interaction.old_slot = None;
+                return
+            };
             node.top = Val::Px(y - interaction.offset.y);
             node.left = Val::Px(x - interaction.offset.x);
         }
@@ -138,7 +139,7 @@ fn place_entity(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn place_entity_to_inventory(
     mut commands: Commands,
-    mut cells_query: Query<&mut Slot>,
+    mut cell_query: Query<&mut Slot>,
     mut event: EventReader<PlaceItemToCellEvent>,
     mut entity_query: Query<(&mut Item, &mut Node, &ImageNode), With<ItemSlot>>,
     mut entity_query_with_marker: Query<&mut ItemLink>,
@@ -146,20 +147,28 @@ pub(super) fn place_entity_to_inventory(
     mut interaction: ResMut<InventoryState>,
     environment_inv: Query<Entity, With<EnvironmentContainerMarker>>,
     player_query: Query<&Transform, With<Player>>,
-    mut remove_from_inv_event: EventWriter<RemoveEntityFromInvEvent>,
-    item_manager: ResMut<ItemManager>,
+    q_children: Query<&Children>,
 ) {
     for event in event.read() {
         let (item, mut node, image) = entity_query.get_mut(event.entity).unwrap();
-        let inv_id = cells_query.get_mut(event.parent_cell).unwrap().inventory;
+        let inv_id = cell_query.get_mut(event.parent_cell).unwrap().inventory;
         let mut inv = inv_query.get_mut(inv_id).unwrap();
         let icon_size = item.icon_info.bounding_box_size();
         adjust_entity_position(&mut node, &item);
         
+        let Ok(player_transform) = player_query.get_single() else {
+            continue;
+        };
+
+        let entity = match entity_query_with_marker.get_mut(event.entity) {
+            Ok(marker) if inv_id != environment_inv.get_single().unwrap() => marker.parent,
+            _ => event.entity,
+        };
+        
         let success = place_entity(
             &mut commands,
-            &mut cells_query,
-            event.entity,
+            &mut cell_query,
+            entity,
             event.parent_cell,
             &mut inv,
             icon_size,
@@ -167,38 +176,39 @@ pub(super) fn place_entity_to_inventory(
         if success {
             if inv_id != environment_inv.get_single().unwrap() {
                 if let Ok(marker) = entity_query_with_marker.get_mut(event.entity) {
-                    commands.entity(marker.parent).despawn_recursive();
-                    commands.entity(event.entity).remove::<ItemLink>();
-                    ItemManager::insert_item_into_entity(item_manager.get_item_by_id(&item.id).unwrap(),
-                        commands.entity(event.entity));
+                    commands.entity(event.entity).despawn();
+                    commands.entity(marker.parent)
+                        .remove::<ItemBundle>()
+                        .remove::<Aabb>()
+                        .insert(ItemSlotBundle::new(item.icon_info.x, item.icon_info.y, image.image.clone(), image.texture_atlas.clone(), CELL_SIZE));
+                    for child in q_children.get(marker.parent).unwrap().iter() {
+                        commands.entity(*child).despawn_recursive();
+                    }
                 }
+                
             }
             else if let Err(_marker) = entity_query_with_marker.get_mut(event.entity) {
-                let _sprite_id = ItemBuilder::new(item.clone())
-                    .with_item_bundle(| mut bundle|{
-                        bundle.transform = *player_query.single();
-                        bundle
-                    })
-                    .with_sprite(Sprite {
+                let sensor_id = commands.spawn(SensorBundle::default()).id();
+                commands.entity(event.entity)
+                    .remove::<ComputedNode>()
+                    .remove::<ItemSlotBundle>()
+                    .insert(ItemBundle::default())
+                    .insert(Transform::from_translation(player_transform.translation))
+                    .insert(Sprite{
                         image: image.image.clone(),
                         texture_atlas: image.texture_atlas.clone(),
-                        custom_size: Some(Vec2::new(50.0, 50.0)),
-                        ..Default::default()
+                        ..default()
                     })
-                    .spawn(&mut commands);
-                ItemManager::insert_item_into_entity(item_manager.get_item_by_id(&item.id).unwrap(),
-                    commands.entity(_sprite_id));
-                let entity_to_remove = event.entity;
-                remove_from_inv_event.send(RemoveEntityFromInvEvent {
-                    check: Box::new(move |id| id == entity_to_remove),
-                    inventory: inv_id,
-                });
+                    .add_child(sensor_id)
+                    .remove_parent();
+                let remove_entity = event.entity;
+                update_slots_availability(inv_id,&mut inv_query,&mut cell_query, remove_entity, true);
             }
         }
         else    {
             place_entity(
                 &mut commands,
-                &mut cells_query,
+                &mut cell_query,
                 event.entity,
                 interaction.old_slot.unwrap(),
                 &mut inv,
@@ -280,26 +290,36 @@ pub fn remove_from_inventory(
     mut commands: Commands
 ) {
     for event in remove_from_inv_event.read() {
-        let mut item_id = None;
-        let mut inv = inv_query.get_mut(event.inventory).unwrap();
-        for x in inv.items.iter_mut() {
-            for y in x.iter_mut() {
-                let mut slot = cell_query.get_mut(*y).unwrap();
-                if let Some(id) = slot.item {
-                    if (event.check)(id) {
-                        item_id = Some(id);
-                        slot.is_free = true;
+        update_slots_availability(event.inventory, &mut inv_query, &mut cell_query, event.entity_id, true);
+        commands.entity(event.entity_id).despawn_recursive();
+    }
+    
+}
+
+pub(crate) fn update_slots_availability(
+    inv_id: Entity,
+    inv_query: &mut Query<&mut InventoryContainer>,
+    cell_query: &mut Query<&mut Slot>,
+    entity_id: Entity,
+    is_free: bool,
+){
+    let mut inv = inv_query.get_mut(inv_id).unwrap();
+    for x in inv.items.iter_mut() {
+        for y in x.iter_mut() {
+            let mut slot = cell_query.get_mut(*y).unwrap();
+            if let Some(id) = slot.item {
+                if id == entity_id {
+                    if is_free {
                         slot.item = None;
+                        slot.is_free = true;
+                    } else {
+                        slot.item = Some(entity_id);
+                        slot.is_free = false;
                     }
                 }
             }
         }
-
-        if let Some(id) = item_id {
-            commands.entity(id).despawn();
-        }
-    }
-    
+   }
 }
 
 pub fn drop_entity(
@@ -364,7 +384,7 @@ pub(super) fn rotate(
     if input.just_pressed(keyboard_config.rotate_icon) {
         let (mut transform, mut entity) = query.get_mut(interaction.active_entity.unwrap()).unwrap();
         entity.icon_info.rotate();
-        transform.rotation = Quat::from_rotation_z(entity.icon_info.rotation_angle());
+        transform.rotation = Quat::from_rotation_z(entity.icon_info.angle());
     }
 }
 
@@ -455,7 +475,7 @@ pub fn collision_end(
                     for (check_parent, marker) in item_with_marker.iter() {
                         if marker.parent == parent.get() {
                             remove_from_inv_event.send(RemoveEntityFromInvEvent {
-                                check: Box::new(move |id| id == check_parent),
+                                entity_id: check_parent,
                                 inventory: environment_inv,
                             });
                         }
