@@ -27,7 +27,7 @@ impl Plugin for PlayerPlugin {
                     .after(player_movement),
                 aiming,
                 update_cursor,
-                ))
+                ).run_if(Player::is_not_inv_open))
             .add_systems(PostUpdate, player_look);
             
     }
@@ -50,6 +50,12 @@ impl Player {
         player : Query<&Player>,
     ) -> bool {
         player.single().inv_open
+    }
+
+    pub fn is_not_inv_open(
+        player : Query<&Player>,
+    ) -> bool {
+        !player.single().inv_open
     }
 }
 
