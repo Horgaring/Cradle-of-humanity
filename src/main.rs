@@ -36,6 +36,7 @@ fn main() {
     ))
         .insert_resource(ItemManager::load_items("./data/items").unwrap())
         .insert_resource(Gravity::ZERO)
+        .insert_resource(MapMetadata::new((80, 80), "test".to_string()))
         .add_systems(Startup, setup);
 
     if fs::exists(KEYBOARD_CONFIG_PATH).is_err() {

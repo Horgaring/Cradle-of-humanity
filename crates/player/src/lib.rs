@@ -1,4 +1,4 @@
-use avian2d::prelude::{Collider, GravityScale, LinearVelocity, RigidBody};
+use avian2d::prelude::{Collider, GravityScale, LinearVelocity, LockedAxes, RigidBody};
 use bevy::{
     input::mouse::MouseWheel,
     prelude::*,
@@ -123,9 +123,10 @@ fn setup_player(
                 stamina_regen: 10.0,
                 ..default()
             },
-            RigidBody::Kinematic,
+            RigidBody::Dynamic,
             Collider::capsule(5.0, 20.0),
             LinearVelocity::ZERO,
+            LockedAxes::ROTATION_LOCKED,
             GravityScale(1.0),
             Sprite {
                 custom_size: Some(Vec2::new(32.0, 32.0)),

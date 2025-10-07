@@ -1,5 +1,5 @@
 use bevy::{
-    asset::{ AssetServer, Handle }, ecs::{entity::Entity, query::With, system::{Query, ResMut, Resource}}, hierarchy::{BuildChildren, DespawnRecursiveExt}, log::info, math::{IVec2, UVec2, Vec2, Vec3, Vec3Swizzles}, prelude::{ Commands, Image, Res }, render::camera::Camera, sprite::TextureAtlasLayout, transform::components::Transform, utils::HashSet
+    asset::{ AssetServer, Handle }, ecs::{entity::Entity, query::With, system::{Query, ResMut, Resource}}, hierarchy::{BuildChildren, DespawnRecursiveExt}, log::info, math::{IVec2, UVec2, Vec2, Vec3, Vec3Swizzles, Quat}, prelude::{ Commands, Image, Res }, transform::components::Transform, utils::HashSet
 };
 use bevy_ecs_tilemap::{
     map::{ TilemapRenderSettings, TilemapTexture, TilemapTileSize },
@@ -8,8 +8,8 @@ use bevy_ecs_tilemap::{
     TilemapBundle,
 };
 use coh_player::Player;
-use avian2d::prelude::{Collider};
-use crate::{chunk::{Chunk, CHUNK_SIZE}, map_metadata::{self, MapMetadata}, noise::PerlinNoise};
+use avian2d::prelude::{Collider, RigidBody};
+use crate::{chunk::{Chunk, CHUNK_SIZE}, map_metadata::MapMetadata, noise::PerlinNoise};
 
 
 // Press WASD to move the camera around, and watch as chunks spawn/despawn in response.
@@ -116,6 +116,55 @@ pub fn despawn_outofrange_chunks(
             }
         }
     }
+}
+
+pub fn spawn_border_walls(
+    mut commands: Commands,
+    map_metadata: Res<MapMetadata>,
+) {
+    // Размеры карты в пикселях
+    let chunk_pixel_size_x = CHUNK_SIZE as f32 * TILE_SIZE.x;
+    let chunk_pixel_size_y = CHUNK_SIZE as f32 * TILE_SIZE.y;
+    let map_width_px = map_metadata.size.x as f32 * chunk_pixel_size_x;
+    let map_height_px = map_metadata.size.y as f32 * chunk_pixel_size_y;
+
+    // Толщина стены (радиус капсулы)
+    let wall_radius = 0.5; // толщина ~ один тайл
+
+    // Горизонтальные стены (сверху и снизу), капсула по умолчанию вертикальная — поворачиваем на 90°
+    let horizontal_length = map_width_px;
+    let horizontal_rot = Quat::from_rotation_z(std::f32::consts::FRAC_PI_2);
+
+    // Нижняя стена, чуть ниже нуля, чтобы не пересекать видимые тайлы
+    commands.spawn((
+        RigidBody::Static,
+        Collider::capsule(wall_radius, horizontal_length),
+        Transform::from_xyz(map_width_px * 0.5 - TILE_SIZE.x * 0.5, -wall_radius - TILE_SIZE.y * 0.5, 0.0).with_rotation(horizontal_rot),
+    ));
+
+    // Верхняя стена, чуть выше верхней границы
+    commands.spawn((
+        RigidBody::Static,
+        Collider::capsule(wall_radius, horizontal_length),
+        Transform::from_xyz(map_width_px * 0.5 - TILE_SIZE.x * 0.5, map_height_px + wall_radius - TILE_SIZE.y * 0.5, 0.0).with_rotation(horizontal_rot),
+    ));
+
+    // Вертикальные стены (слева и справа), капсула вертикальная — без поворота
+    let vertical_length = map_height_px;
+
+    // Левая стена, чуть левее нуля
+    commands.spawn((
+        RigidBody::Static,
+        Collider::capsule(wall_radius, vertical_length),
+        Transform::from_xyz(-wall_radius - TILE_SIZE.x * 0.5, map_height_px * 0.5 - TILE_SIZE.y * 0.5, 0.0),
+    ));
+
+    // Правая стена, чуть правее правой границы
+    commands.spawn((
+        RigidBody::Static,
+        Collider::capsule(wall_radius, vertical_length),
+        Transform::from_xyz(map_width_px + wall_radius - TILE_SIZE.x * 0.5, map_height_px * 0.5 - TILE_SIZE.y * 0.5, 0.0),
+    ));
 }
 
 #[derive(Default, Debug, Resource)]
